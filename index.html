@@ -252,6 +252,52 @@
     }
     .refresh-btn:active { opacity: .7; }
     .refresh-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .bar .fill {
+      transition: width 850ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      background: linear-gradient(90deg, var(--accent) 0%, #34d399 50%, var(--accent) 100%);
+      background-size: 200% 100%;
+    }
+    .bar .fill.flowing {
+      animation: bar-flow 1.8s linear infinite;
+    }
+    @keyframes bar-flow {
+      0% { background-position: 200% 0; }
+      100% { background-position: 0% 0; }
+    }
+    .stops li {
+      overflow: hidden;
+      max-height: 160px;
+      transition: opacity 380ms ease, transform 380ms ease, max-height 400ms ease, margin 400ms ease;
+    }
+    .stops li.fading-out {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      max-height: 0;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      pointer-events: none;
+    }
+    .all-done {
+      padding: 22px 16px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      animation: fade-in 320ms ease;
+    }
+    .all-done strong {
+      display: block;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -362,17 +408,44 @@
       return node;
     }
 
-    function progressBar(view, progress) {
+    const lastPercentages = { all: 0, dalton: 0, luke: 0 };
+
+    function animateNumber(node, from, to, duration = 750) {
+      if (!node || from === to) {
+        if (node) node.textContent = to + "%";
+        return;
+      }
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(from + (to - from) * eased);
+        node.textContent = current + "%";
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function progressBar(view, progress, initialWidth) {
       const bar = el("div", "bar");
+      bar.dataset.progressView = view;
       bar.setAttribute("role", "progressbar");
       bar.setAttribute("aria-label", (view === "all" ? "All stops" : RUNNERS[view]) + " progress");
       bar.setAttribute("aria-valuemin", "0");
       bar.setAttribute("aria-valuemax", "100");
       bar.setAttribute("aria-valuenow", String(progress.percentage));
       bar.setAttribute("aria-valuetext", progress.percentage + "%, " + progress.checked + " of " + progress.total + " stops done");
-      const fill = el("div", "fill");
-      fill.style.width = progress.percentage + "%";
+      const fill = el("div", "fill" + (progress.percentage > 0 ? " flowing" : ""));
+      const startWidth = initialWidth !== undefined ? initialWidth : progress.percentage;
+      fill.style.width = startWidth + "%";
       bar.append(fill);
+      if (startWidth !== progress.percentage) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fill.style.width = progress.percentage + "%";
+          });
+        });
+      }
       return bar;
     }
 
@@ -380,6 +453,42 @@
       return progress.total === 0
         ? "0 of 0 stops"
         : progress.checked + " / " + progress.total + " done";
+    }
+
+    function updateProgressInPlace() {
+      VIEWS.forEach(view => {
+        const stops = getStops(view);
+        const progress = getProgress(stops);
+        const prev = lastPercentages[view] ?? 0;
+
+        panel.querySelectorAll(`.bar[data-progress-view="${view}"]`).forEach(bar => {
+          bar.setAttribute("aria-valuenow", String(progress.percentage));
+          bar.setAttribute("aria-valuetext", progress.percentage + "%, " + progress.checked + " of " + progress.total + " stops done");
+          const fill = bar.querySelector(".fill");
+          if (fill) {
+            fill.classList.toggle("flowing", progress.percentage > 0);
+            fill.style.width = progress.percentage + "%";
+          }
+        });
+
+        panel.querySelectorAll(`[data-count-view="${view}"]`).forEach(node => {
+          node.textContent = countText(progress);
+        });
+
+        panel.querySelectorAll(`[data-percent-view="${view}"]`).forEach(node => {
+          animateNumber(node, prev, progress.percentage);
+        });
+
+        lastPercentages[view] = progress.percentage;
+      });
+      resetButton.disabled = completed.size === 0;
+    }
+
+    function allDoneCard(total) {
+      const doneBox = el("div", "all-done");
+      doneBox.append(el("strong", "", "All done!"));
+      doneBox.append(el("span", "", total + " of " + total + (total === 1 ? " stop completed" : " stops completed")));
+      return doneBox;
     }
 
     function stopRow(stop) {
@@ -408,16 +517,30 @@
       if (stop.plan) details.append(el("span", "plan", stop.plan));
 
       checkbox.addEventListener("change", () => {
+        if (!checkbox.checked) return;
+        checkbox.disabled = true;
+        label.classList.add("done");
         if (storageAvailable) loadChecks();
-        if (checkbox.checked) completed.add(key);
-        else completed.delete(key);
+        completed.add(key);
         saveChecks();
-        render();
-        const replacement = [...panel.querySelectorAll("input[type=checkbox]")]
-          .find(input => input.dataset.stop === key);
-        if (replacement) replacement.focus({ preventScroll: true });
+        updateProgressInPlace();
+
         const progress = getProgress(getStops(currentView));
-        announcer.textContent = stop.houseNumber + " " + stop.street + (checkbox.checked ? " completed. " : " marked not done. ") + progress.percentage + "% complete.";
+        announcer.textContent = stop.houseNumber + " " + stop.street + " completed. " + progress.percentage + "% complete.";
+
+        // Briefly show checkmark, then smoothly fade out and collapse
+        setTimeout(() => {
+          item.classList.add("fading-out");
+          setTimeout(() => {
+            const list = item.parentElement;
+            item.remove();
+            if (list && list.children.length === 0) {
+              const runner = list.dataset.runner;
+              const total = getStops(runner || currentView).length;
+              list.replaceWith(allDoneCard(total));
+            }
+          }, 420);
+        }, 120);
       });
 
       label.append(checkWrap, details);
@@ -425,18 +548,23 @@
       return item;
     }
 
-    function stopList(stops) {
+    function stopList(stops, runner) {
       if (stops.length === 0) {
         const empty = el("div", "empty");
         empty.append(el("strong", "", "No stops assigned yet"));
         return empty;
       }
+      const remaining = stops.filter(stop => !completed.has(stopKey(stop)));
+      if (remaining.length === 0) {
+        return allDoneCard(stops.length);
+      }
       const list = el("ul", "stops");
-      stops.forEach(stop => list.append(stopRow(stop)));
+      if (runner) list.dataset.runner = runner;
+      remaining.forEach(stop => list.append(stopRow(stop)));
       return list;
     }
 
-    function render() {
+    function render(animateFromLast = false) {
       VIEWS.forEach(view => {
         const tab = document.getElementById("tab-" + view);
         const selected = view === currentView;
@@ -449,22 +577,32 @@
 
       const stops = getStops(currentView);
       const progress = getProgress(stops);
+      const prevMain = animateFromLast ? (lastPercentages[currentView] ?? 0) : progress.percentage;
+
       const summary = el("section", "summary");
       summary.setAttribute("aria-label", currentView === "all" ? "All progress" : RUNNERS[currentView] + " progress");
       const top = el("div", "summary-top");
       const info = el("div");
+      const mainCount = el("div", "progress-count", countText(progress));
+      mainCount.dataset.countView = currentView;
       info.append(
         el("h2", "", currentView === "all" ? "All stops" : RUNNERS[currentView] + "'s route"),
-        el("div", "progress-count", countText(progress))
+        mainCount
       );
-      top.append(info, el("div", "percentage", progress.percentage + "%"));
-      summary.append(top, progressBar(currentView, progress));
+      const mainPct = el("div", "percentage", prevMain + "%");
+      mainPct.dataset.percentView = currentView;
+      top.append(info, mainPct);
+      summary.append(top, progressBar(currentView, progress, prevMain));
       panel.append(summary);
+      if (animateFromLast && prevMain !== progress.percentage) {
+        animateNumber(mainPct, prevMain, progress.percentage);
+      }
 
       if (currentView === "all") {
         Object.keys(RUNNERS).forEach(runner => {
           const runnerStops = getStops(runner);
           const runnerProgress = getProgress(runnerStops);
+          const prevRunner = animateFromLast ? (lastPercentages[runner] ?? 0) : runnerProgress.percentage;
           const section = el("section", "section");
           const head = el("div", "section-head");
           const title = el("div", "section-title");
@@ -472,18 +610,25 @@
           avatar.setAttribute("aria-hidden", "true");
           title.append(avatar, el("h3", "", RUNNERS[runner]));
           const meta = el("div", "section-meta");
-          meta.append(
-            el("span", "progress-count", countText(runnerProgress)),
-            el("span", "percent-small", runnerProgress.percentage + "%")
-          );
-          head.append(title, meta, progressBar(runner, runnerProgress));
-          section.append(head, stopList(runnerStops));
+          const rCount = el("span", "progress-count", countText(runnerProgress));
+          rCount.dataset.countView = runner;
+          const rPct = el("span", "percent-small", prevRunner + "%");
+          rPct.dataset.percentView = runner;
+          meta.append(rCount, rPct);
+          head.append(title, meta, progressBar(runner, runnerProgress, prevRunner));
+          section.append(head, stopList(runnerStops, runner));
           panel.append(section);
+          if (animateFromLast && prevRunner !== runnerProgress.percentage) {
+            animateNumber(rPct, prevRunner, runnerProgress.percentage);
+          }
         });
       } else {
-        panel.append(stopList(stops));
+        panel.append(stopList(stops, currentView));
       }
 
+      VIEWS.forEach(view => {
+        lastPercentages[view] = getProgress(getStops(view)).percentage;
+      });
       resetButton.disabled = completed.size === 0;
     }
 
@@ -528,7 +673,7 @@
       completed.clear();
       saveChecks();
       closeConfirm();
-      render();
+      render(true);
       document.getElementById("tab-" + currentView).focus({ preventScroll: true });
       announcer.textContent = "All checks cleared.";
     });
