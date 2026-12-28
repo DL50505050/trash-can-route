@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Neighborhood trash can route tracker">
   <meta name="robots" content="noindex, nofollow">
@@ -237,6 +238,20 @@
     }
     @media (min-width: 600px) { .wrap { padding-top: calc(48px + env(safe-area-inset-top)); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    .refresh-btn {
+      margin-left: auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 40px; padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .refresh-btn:active { opacity: .7; }
+    .refresh-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -247,6 +262,10 @@
         <h1>Trash Route</h1>
         <p class="subtitle">Neighborhood trash can service</p>
       </div>
+      <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh latest route">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span>Refresh</span>
+      </button>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Route views">
@@ -534,6 +553,18 @@
     loadChecks();
     updateStorageNote();
     render();
+
+    const refreshButton = document.getElementById("refresh-btn");
+    if (refreshButton) {
+      refreshButton.addEventListener("click", () => {
+        refreshButton.disabled = true;
+        const label = refreshButton.querySelector("span");
+        if (label) label.textContent = "Refreshing...";
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("r", String(Date.now()));
+        window.location.replace(nextUrl.toString());
+      });
+    }
   </script>
 </body>
 </html>
