@@ -298,6 +298,22 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .undo-btn {
+      width: 100%; min-height: 48px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .undo-btn:disabled { opacity: .5; cursor: default; }
   </style>
 </head>
 <body>
@@ -323,7 +339,10 @@
     <main>
       <div id="panel" role="tabpanel" aria-labelledby="tab-all"></div>
       <div class="actions">
-        <button type="button" class="reset" id="reset">Reset checks</button>
+        <div class="action-row" id="action-row">
+          <button type="button" class="undo-btn" id="undo">Undo last</button>
+          <button type="button" class="reset" id="reset">Reset checks</button>
+        </div>
         <div class="confirm" id="confirm" hidden>
           <p>Clear all checkmarks for Dalton and Luke to start a new week?</p>
           <div class="confirm-buttons">
@@ -352,6 +371,8 @@
     const VIEWS = ["all", "dalton", "luke"];
     const STORAGE_KEY = "neighborhood-trash-route-checks-v1";
     const panel = document.getElementById("panel");
+    const actionRow = document.getElementById("action-row");
+    const undoButton = document.getElementById("undo");
     const resetButton = document.getElementById("reset");
     const confirmBox = document.getElementById("confirm");
     const announcer = document.getElementById("announcer");
@@ -482,6 +503,7 @@
         lastPercentages[view] = progress.percentage;
       });
       resetButton.disabled = completed.size === 0;
+      undoButton.disabled = completed.size === 0;
     }
 
     function allDoneCard(total) {
@@ -630,6 +652,7 @@
         lastPercentages[view] = getProgress(getStops(view)).percentage;
       });
       resetButton.disabled = completed.size === 0;
+      undoButton.disabled = completed.size === 0;
     }
 
     function selectView(view, focus = false) {
@@ -655,11 +678,24 @@
 
     function closeConfirm() {
       confirmBox.hidden = true;
-      resetButton.hidden = false;
+      actionRow.hidden = false;
     }
 
+    undoButton.addEventListener("click", () => {
+      if (storageAvailable) loadChecks();
+      const ordered = [...completed];
+      if (ordered.length === 0) return;
+      const lastKey = ordered[ordered.length - 1];
+      completed.delete(lastKey);
+      saveChecks();
+      render(true);
+      const restored = STOPS.find(stop => stopKey(stop) === lastKey);
+      const label = restored ? restored.houseNumber + " " + restored.street : "last stop";
+      announcer.textContent = "Undid " + label + ".";
+    });
+
     resetButton.addEventListener("click", () => {
-      resetButton.hidden = true;
+      actionRow.hidden = true;
       confirmBox.hidden = false;
       document.getElementById("cancel").focus();
     });
