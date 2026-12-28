@@ -1047,6 +1047,218 @@
       font-weight: 600;
     }
 
+
+    /* Admin: Routes / Billing switcher and Customers & Billing database */
+    .admin-mode {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 5px;
+      margin: -6px 0 18px;
+      border-radius: 999px;
+      background: var(--segment);
+      border: 1px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .admin-mode[hidden] { display: none; }
+    .admin-mode-btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .admin-mode-btn[aria-selected="true"],
+    .admin-mode-btn[aria-selected="true"]:hover {
+      background-color: var(--glass-hover);
+      border-color: var(--glass-border);
+      color: var(--text);
+      box-shadow: var(--highlight), 0 2px 8px rgba(15,35,28,.10);
+    }
+    .admin-mode-btn .mode-badge {
+      min-width: 20px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f59e0b;
+      color: #1f1300;
+      font-variant-numeric: tabular-nums;
+    }
+    .admin-mode-btn .mode-badge[hidden] { display: none; }
+
+    .billing { display: flex; flex-direction: column; gap: 14px; }
+    .billing-head { padding: 2px 4px 0; }
+    .billing-head h2 { margin: 0; font-size: 20px; font-weight: 720; letter-spacing: -.03em; }
+    .billing-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .billing-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .billing-stat {
+      padding: 12px 8px 11px;
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--highlight), var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      text-align: center;
+      min-width: 0;
+    }
+    .billing-stat strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 760;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .billing-stat span {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .billing-stat.stat-paid strong { color: var(--accent); }
+    .billing-stat.stat-unpaid strong, .billing-stat.stat-owed strong { color: #b45309; }
+    .billing-stat.stat-soon strong { color: #b45309; }
+    @media (prefers-color-scheme: dark) {
+      .billing-stat.stat-unpaid strong, .billing-stat.stat-owed strong, .billing-stat.stat-soon strong { color: #fbbf24; }
+    }
+    .billing-filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
+    .billing-filters::-webkit-scrollbar { display: none; }
+    .billing-filter {
+      flex: none;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background-color: var(--glass);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 620;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .billing-filter .count { margin-left: 3px; }
+    .billing-filter[aria-pressed="true"],
+    .billing-filter[aria-pressed="true"]:hover {
+      background-color: rgba(4, 120, 87, .90);
+      border-color: rgba(255,255,255,.25);
+      color: #fff;
+    }
+    .billing-filter[aria-pressed="true"] .count { color: #d1fae5; }
+    .billing-list { display: flex; flex-direction: column; gap: 12px; }
+    .billing-card {
+      padding: 16px;
+      border-radius: 23px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--highlight), var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .billing-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .billing-name { margin: 0; font-size: 17px; font-weight: 690; letter-spacing: -.025em; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .billing-address { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .billing-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+    .billing-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 720;
+      letter-spacing: .01em;
+      border: 1px solid transparent;
+    }
+    .status-paid { color: #047857; background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.32); }
+    .status-due { color: #92400e; background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.38); }
+    .status-overdue { color: #b42318; background: rgba(239,68,68,.13); border-color: rgba(239,68,68,.34); }
+    @media (prefers-color-scheme: dark) {
+      .status-paid { color: #6ee7b7; background: rgba(16,185,129,.16); }
+      .status-due { color: #fcd34d; background: rgba(245,158,11,.16); }
+      .status-overdue { color: #fca5a5; background: rgba(239,68,68,.16); }
+    }
+    .billing-runner {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--muted);
+      background: var(--soft);
+    }
+    .billing-tag {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      opacity: .8;
+    }
+    .billing-plan {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--soft);
+      font-size: 13px;
+      font-weight: 620;
+    }
+    .billing-left { font-weight: 720; white-space: nowrap; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .billing-left.soon { color: #b45309; }
+    @media (prefers-color-scheme: dark) { .billing-left.soon { color: #fbbf24; } }
+    .billing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      margin: 12px 0 0;
+    }
+    .billing-grid div { min-width: 0; }
+    .billing-grid dt { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .billing-grid dd { margin: 2px 0 0; font-size: 14px; font-weight: 620; font-variant-numeric: tabular-nums; }
+    .billing-grid dd.owed-due { color: #b45309; }
+    .billing-grid dd.owed-overdue { color: #b42318; }
+    @media (prefers-color-scheme: dark) {
+      .billing-grid dd.owed-due { color: #fbbf24; }
+      .billing-grid dd.owed-overdue { color: #fca5a5; }
+    }
+    .billing-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+    .billing-empty {
+      padding: 28px 16px;
+      border-radius: 23px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--glass);
+      border: 1px dashed var(--check-border);
+    }
+    .billing-privacy { margin: 2px 4px 0; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
@@ -1095,6 +1307,11 @@
           <span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span>
         </div>
       </header>
+
+      <nav class="admin-mode" id="admin-mode" role="tablist" aria-label="Admin sections" hidden>
+        <button type="button" class="admin-mode-btn" role="tab" id="admin-mode-routes" data-admin-mode="routes" aria-controls="panel" aria-selected="true">Routes</button>
+        <button type="button" class="admin-mode-btn" role="tab" id="admin-mode-billing" data-admin-mode="billing" aria-controls="panel" aria-selected="false">Billing <span class="mode-badge" id="billing-unpaid-badge" hidden></span></button>
+      </nav>
 
       <section class="run-controls" id="run-controls" aria-label="Weekly run">
         <div class="run-toggle" role="group" aria-label="Choose route direction">
@@ -1171,17 +1388,20 @@
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    const APP_VERSION = "2026-12-28.5";
+    const APP_VERSION = "2026-12-28.6";
     // Primary data lives in stops.json. Keep this fallback in sync.
     // runner must be "dalton" or "luke".
     // Optional fields: notes (string), routeOrder (number), minutesFromPrev (number),
-    // paused (boolean), pausedReason (string).
+    // paused (boolean), pausedReason (string), isDemo (boolean),
+    // billing { planType, billingCadence, rateAmount, planStart, planEnd, nextDueDate,
+    // amountOwed, paidStatus, lastPaidDate, lastPaymentMethod }.
+    // Never put customer phone numbers here; they live only in the private database.
     let STOPS = [
-      {"houseNumber": 2850, "street": "Gainesway Court", "customer": "Dalton Overholser", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": ""},
-      {"houseNumber": 2860, "street": "Gainesway Court", "customer": "Sarah Jenkins", "plan": "$10/wk", "runner": "luke", "notes": "Dog in backyard — latch side gate", "minutesFromPrev": 1},
-      {"houseNumber": 2865, "street": "Gainesway Court", "customer": "Marcus Reed", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "2 bins behind left garage door", "minutesFromPrev": 1},
-      {"houseNumber": 2875, "street": "Gainesway Court", "customer": "Elena Carter", "plan": "$10/wk", "runner": "luke", "paused": true, "pausedReason": "Out of town this week", "notes": "Resume next Sunday", "minutesFromPrev": 1},
-      {"houseNumber": 2880, "street": "Gainesway Court", "customer": "Tom Brooks", "plan": "$10/wk", "runner": "luke", "notes": "Gate code #4421", "minutesFromPrev": 2}
+      {"houseNumber": 2850, "street": "Gainesway Court", "customer": "Dalton Overholser", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "", "billing": {"planType": "6-month-prepay", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-12-28", "planEnd": "2027-06-28", "nextDueDate": "2027-01-28", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-28", "lastPaymentMethod": "Zelle"}, "isDemo": false},
+      {"houseNumber": 2860, "street": "Gainesway Court", "customer": "Sarah Jenkins", "plan": "$10/wk", "runner": "luke", "notes": "Dog in backyard — latch side gate", "minutesFromPrev": 1, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-11-01", "planEnd": null, "nextDueDate": "2027-01-03", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Zelle"}, "isDemo": true},
+      {"houseNumber": 2865, "street": "Gainesway Court", "customer": "Marcus Reed", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "2 bins behind left garage door", "minutesFromPrev": 1, "billing": {"planType": "6-month-prepay", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-07-15", "planEnd": "2027-01-15", "nextDueDate": "2026-12-28", "amountOwed": 25, "paidStatus": "due", "lastPaidDate": "2026-11-28", "lastPaymentMethod": "Venmo"}, "isDemo": true},
+      {"houseNumber": 2875, "street": "Gainesway Court", "customer": "Elena Carter", "plan": "$10/wk", "runner": "luke", "paused": true, "pausedReason": "Out of town this week", "notes": "Resume next Sunday", "minutesFromPrev": 1, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-10-12", "planEnd": null, "nextDueDate": "2027-01-10", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Cash"}, "isDemo": true},
+      {"houseNumber": 2880, "street": "Gainesway Court", "customer": "Tom Brooks", "plan": "$10/wk", "runner": "luke", "notes": "Gate code #4421", "minutesFromPrev": 2, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-11-15", "planEnd": null, "nextDueDate": "2026-12-21", "amountOwed": 20, "paidStatus": "overdue", "lastPaidDate": "2026-12-07", "lastPaymentMethod": "Venmo"}, "isDemo": true}
     ];
 
     const HOME_BASE = { houseNumber: 2850, street: "Gainesway Court", neighborhood: "Creekstone Estates", city: "Cumming, GA" };
@@ -1948,6 +2168,14 @@
     }
 
     function render(animateFromLast = false) {
+      updateAdminChrome();
+      if (billingActive()) {
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", "admin-mode-billing");
+        panel.replaceChildren();
+        renderBilling();
+        return;
+      }
       VIEWS.forEach(view => {
         const n = activeStops(getStops(view)).length;
         document.getElementById("role-count-" + view).textContent =
@@ -2144,6 +2372,252 @@
     });
     setInterval(() => { backupSaved(); }, 30000);
 
+    // ---- Admin: Customers & Billing ----
+    let adminSection = "routes";
+    let billingFilter = "all";
+    const adminModeNav = document.getElementById("admin-mode");
+    const runControlsEl = document.getElementById("run-controls");
+    const showCustomerBtn = document.getElementById("show-customer");
+    const actionsEl = document.querySelector("#workspace .actions");
+
+    function billingOf(stop) {
+      return stop && stop.billing && typeof stop.billing === "object" ? stop.billing : {};
+    }
+
+    function easternToday() {
+      const parts = Object.fromEntries(easternFormat.formatToParts(new Date()).map(part => [part.type, part.value]));
+      return parts.year + "-" + parts.month + "-" + parts.day;
+    }
+
+    function parseDay(value) {
+      if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+      const [y, m, d] = value.split("-").map(Number);
+      return { y, m, d, utc: Date.UTC(y, m - 1, d) };
+    }
+
+    function daysBetween(from, to) {
+      const a = parseDay(from), b = parseDay(to);
+      if (!a || !b) return null;
+      return Math.round((b.utc - a.utc) / 86400000);
+    }
+
+    function formatDay(value) {
+      const p = parseDay(value);
+      if (!p) return "—";
+      return new Date(p.utc).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    }
+
+    function money(amount) {
+      const n = Number(amount) || 0;
+      return "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
+    }
+
+    function isWeeklyPlan(stop) {
+      const b = billingOf(stop);
+      return b.planType === "weekly" || !b.planEnd;
+    }
+
+    function membershipLeft(stop, today = easternToday()) {
+      if (isWeeklyPlan(stop)) return { text: "Ongoing · Weekly", soon: false };
+      const end = billingOf(stop).planEnd;
+      const days = daysBetween(today, end);
+      if (days === null) return { text: "—", soon: false };
+      if (days < 0) return { text: "Ended", soon: true };
+      if (days === 0) return { text: "Ends today", soon: true };
+      if (days <= 30) return { text: days + (days === 1 ? " day left" : " days left"), soon: true };
+      const a = parseDay(today), b = parseDay(end);
+      let months = (b.y - a.y) * 12 + (b.m - a.m);
+      if (b.d < a.d) months -= 1;
+      if (months >= 1) return { text: months + " mo left", soon: false };
+      return { text: days + " days left", soon: false };
+    }
+
+    function endingSoon(stop, today = easternToday()) {
+      if (isWeeklyPlan(stop)) return false;
+      const days = daysBetween(today, billingOf(stop).planEnd);
+      return days !== null && days >= 0 && days <= 30;
+    }
+
+    function isUnpaid(stop) {
+      const status = billingOf(stop).paidStatus;
+      return status === "due" || status === "overdue";
+    }
+
+    function billingCustomers() {
+      return STOPS.filter(stop => stop && typeof stop === "object");
+    }
+
+    function billingSummary(today = easternToday()) {
+      const list = billingCustomers();
+      return {
+        paid: list.filter(stop => billingOf(stop).paidStatus === "paid").length,
+        unpaid: list.filter(isUnpaid).length,
+        owed: list.reduce((sum, stop) => sum + (Number(billingOf(stop).amountOwed) || 0), 0),
+        soon: list.filter(stop => endingSoon(stop, today)).length,
+        total: list.length
+      };
+    }
+
+    function planLabel(stop) {
+      const b = billingOf(stop);
+      if (b.planType === "6-month-prepay") return "$" + (b.rateAmount ?? 25) + "/mo · 6-mo prepay";
+      if (b.planType === "weekly") return "$" + (b.rateAmount ?? 10) + "/wk · Weekly";
+      return stop.plan || "—";
+    }
+
+    function billingCard(stop, today) {
+      const b = billingOf(stop);
+      const status = ["paid", "due", "overdue"].includes(b.paidStatus) ? b.paidStatus : "due";
+      const card = el("article", "billing-card");
+      card.dataset.house = String(stop.houseNumber);
+      card.dataset.status = status;
+
+      const top = el("div", "billing-card-top");
+      const who = el("div");
+      const name = el("h3", "billing-name", stop.customer || "Customer");
+      if (stop.isDemo) name.append(el("span", "billing-tag", "Sample"));
+      if (stop.paused) name.append(el("span", "billing-tag", "Paused"));
+      who.append(name, el("p", "billing-address", stop.houseNumber + " " + stop.street));
+      const badges = el("div", "billing-badges");
+      const statusLabel = { paid: "Paid", due: "Due", overdue: "Overdue" }[status];
+      badges.append(el("span", "billing-status status-" + status, statusLabel));
+      badges.append(el("span", "billing-runner", RUNNERS[stop.runner] || stop.runner || ""));
+      top.append(who, badges);
+      card.append(top);
+
+      const left = membershipLeft(stop, today);
+      const plan = el("div", "billing-plan");
+      plan.append(el("span", "", planLabel(stop)));
+      const leftNode = el("span", "billing-left" + (left.soon ? " soon" : ""), left.text);
+      leftNode.dataset.membershipLeft = "";
+      plan.append(leftNode);
+      card.append(plan);
+
+      const grid = el("dl", "billing-grid");
+      const add = (label, value, cls = "") => {
+        const cell = el("div");
+        cell.append(el("dt", "", label), el("dd", cls, value));
+        grid.append(cell);
+      };
+      add("Started", formatDay(b.planStart));
+      add(isWeeklyPlan(stop) ? "Plan ends" : "Membership ends", isWeeklyPlan(stop) ? "Ongoing" : formatDay(b.planEnd));
+      add("Next due", formatDay(b.nextDueDate));
+      const owed = Number(b.amountOwed) || 0;
+      add("Owed", owed > 0 ? money(owed) + " " + (status === "overdue" ? "overdue" : "due") : "$0",
+        owed > 0 ? (status === "overdue" ? "owed-overdue" : "owed-due") : "");
+      add("Last paid", formatDay(b.lastPaidDate));
+      add("Paid with", b.lastPaymentMethod || "—");
+      card.append(grid);
+      if (stop.paused && stop.pausedReason) card.append(el("p", "billing-note", "Paused: " + stop.pausedReason));
+      return card;
+    }
+
+    function renderBilling() {
+      const today = easternToday();
+      const summary = billingSummary(today);
+      const root = el("section", "billing");
+      root.setAttribute("aria-label", "Customers and billing");
+
+      const head = el("div", "billing-head");
+      head.append(el("h2", "", "Customers & Billing"),
+        el("p", "", summary.total + (summary.total === 1 ? " customer" : " customers") + " · As of " + formatDay(today)));
+      root.append(head);
+
+      const stats = el("div", "billing-stats");
+      [["paid", "Paid", summary.paid], ["unpaid", "Unpaid", summary.unpaid],
+       ["owed", "Total Owed", money(summary.owed)], ["soon", "Ending Soon", summary.soon]].forEach(([key, label, value]) => {
+        const stat = el("div", "billing-stat stat-" + key);
+        stat.dataset.stat = key;
+        const strong = el("strong", "", String(value));
+        stat.append(strong, el("span", "", label));
+        stats.append(stat);
+      });
+      root.append(stats);
+
+      const filters = el("div", "billing-filters");
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Filter customers");
+      const counts = { all: summary.total, unpaid: summary.unpaid, paid: summary.paid, soon: summary.soon };
+      [["all", "All"], ["unpaid", "Unpaid"], ["paid", "Paid"], ["soon", "Ending Soon"]].forEach(([key, label]) => {
+        const button = el("button", "billing-filter", label);
+        button.type = "button";
+        button.dataset.billingFilter = key;
+        button.setAttribute("aria-pressed", String(billingFilter === key));
+        button.append(el("span", "count", String(counts[key])));
+        button.addEventListener("click", () => {
+          billingFilter = key;
+          render();
+          const again = panel.querySelector('[data-billing-filter="' + key + '"]');
+          if (again) again.focus({ preventScroll: true });
+        });
+        filters.append(button);
+      });
+      root.append(filters);
+
+      const list = billingCustomers().filter(stop => {
+        if (billingFilter === "unpaid") return isUnpaid(stop);
+        if (billingFilter === "paid") return billingOf(stop).paidStatus === "paid";
+        if (billingFilter === "soon") return endingSoon(stop, today);
+        return true;
+      });
+      const cards = el("div", "billing-list");
+      if (list.length === 0) cards.append(el("p", "billing-empty", "No customers match this filter."));
+      list.forEach(stop => cards.append(billingCard(stop, today)));
+      root.append(cards);
+      root.append(el("p", "billing-privacy", "Phone numbers stay in the private customer database, not in this app."));
+      panel.append(root);
+    }
+
+    function billingActive() {
+      return currentRole === "all" && adminSection === "billing";
+    }
+
+    function updateAdminChrome() {
+      const admin = currentRole === "all";
+      const billing = billingActive();
+      adminModeNav.hidden = !admin;
+      ["routes", "billing"].forEach(mode => {
+        const button = document.getElementById("admin-mode-" + mode);
+        const selected = adminSection === mode;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      });
+      const unpaid = billingSummary().unpaid;
+      const badge = document.getElementById("billing-unpaid-badge");
+      badge.textContent = String(unpaid);
+      badge.hidden = unpaid === 0;
+      badge.setAttribute("aria-label", unpaid + " unpaid");
+      adminTabs.hidden = !admin || billing;
+      runControlsEl.hidden = billing;
+      showCustomerBtn.hidden = billing;
+      actionsEl.hidden = billing;
+      if (admin) {
+        document.getElementById("workspace-subtitle").textContent =
+          billing ? "Customers & memberships" : "All routes for this week";
+      }
+    }
+
+    function selectAdminSection(mode, focus = false) {
+      if (currentRole !== "all" || (mode !== "routes" && mode !== "billing")) return;
+      adminSection = mode;
+      closeConfirm();
+      render();
+      panel.classList.remove("panel-enter");
+      void panel.offsetWidth;
+      panel.classList.add("panel-enter");
+      if (focus) document.getElementById("admin-mode-" + mode).focus({ preventScroll: true });
+    }
+
+    ["routes", "billing"].forEach((mode, index, modes) => {
+      const button = document.getElementById("admin-mode-" + mode);
+      button.addEventListener("click", () => selectAdminSection(mode));
+      button.addEventListener("keydown", event => {
+        if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        selectAdminSection(modes[1 - index], true);
+      });
+    });
+
     const app = document.getElementById("app");
     const startView = document.getElementById("start-view");
     const workspace = document.getElementById("workspace");
@@ -2217,6 +2691,7 @@
       currentView = role;
       closeConfirm();
       adminTabs.hidden = role !== "all";
+      if (role !== "all") adminSection = "routes";
       document.getElementById("workspace-title").textContent =
         role === "all" ? "Admin Page" : RUNNERS[role] + "'s route";
       document.getElementById("workspace-subtitle").textContent =

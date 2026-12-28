@@ -5,7 +5,20 @@
     "customer": "Dalton Overholser",
     "plan": "$25/mo · 6-mo prepay",
     "runner": "luke",
-    "notes": ""
+    "notes": "",
+    "billing": {
+      "planType": "6-month-prepay",
+      "billingCadence": "Monthly",
+      "rateAmount": 25,
+      "planStart": "2026-12-28",
+      "planEnd": "2027-06-28",
+      "nextDueDate": "2027-01-28",
+      "amountOwed": 0,
+      "paidStatus": "paid",
+      "lastPaidDate": "2026-12-28",
+      "lastPaymentMethod": "Zelle"
+    },
+    "isDemo": false
   },
   {
     "houseNumber": 2860,
@@ -14,7 +27,20 @@
     "plan": "$10/wk",
     "runner": "luke",
     "notes": "Dog in backyard — latch side gate",
-    "minutesFromPrev": 1
+    "minutesFromPrev": 1,
+    "billing": {
+      "planType": "weekly",
+      "billingCadence": "Weekly",
+      "rateAmount": 10,
+      "planStart": "2026-11-01",
+      "planEnd": null,
+      "nextDueDate": "2027-01-03",
+      "amountOwed": 0,
+      "paidStatus": "paid",
+      "lastPaidDate": "2026-12-27",
+      "lastPaymentMethod": "Zelle"
+    },
+    "isDemo": true
   },
   {
     "houseNumber": 2865,
@@ -23,7 +49,20 @@
     "plan": "$25/mo · 6-mo prepay",
     "runner": "luke",
     "notes": "2 bins behind left garage door",
-    "minutesFromPrev": 1
+    "minutesFromPrev": 1,
+    "billing": {
+      "planType": "6-month-prepay",
+      "billingCadence": "Monthly",
+      "rateAmount": 25,
+      "planStart": "2026-07-15",
+      "planEnd": "2027-01-15",
+      "nextDueDate": "2026-12-28",
+      "amountOwed": 25,
+      "paidStatus": "due",
+      "lastPaidDate": "2026-11-28",
+      "lastPaymentMethod": "Venmo"
+    },
+    "isDemo": true
   },
   {
     "houseNumber": 2875,
@@ -34,7 +73,20 @@
     "paused": true,
     "pausedReason": "Out of town this week",
     "notes": "Resume next Sunday",
-    "minutesFromPrev": 1
+    "minutesFromPrev": 1,
+    "billing": {
+      "planType": "weekly",
+      "billingCadence": "Weekly",
+      "rateAmount": 10,
+      "planStart": "2026-10-12",
+      "planEnd": null,
+      "nextDueDate": "2027-01-10",
+      "amountOwed": 0,
+      "paidStatus": "paid",
+      "lastPaidDate": "2026-12-27",
+      "lastPaymentMethod": "Cash"
+    },
+    "isDemo": true
   },
   {
     "houseNumber": 2880,
@@ -43,6 +95,19 @@
     "plan": "$10/wk",
     "runner": "luke",
     "notes": "Gate code #4421",
-    "minutesFromPrev": 2
+    "minutesFromPrev": 2,
+    "billing": {
+      "planType": "weekly",
+      "billingCadence": "Weekly",
+      "rateAmount": 10,
+      "planStart": "2026-11-15",
+      "planEnd": null,
+      "nextDueDate": "2026-12-21",
+      "amountOwed": 20,
+      "paidStatus": "overdue",
+      "lastPaidDate": "2026-12-07",
+      "lastPaymentMethod": "Venmo"
+    },
+    "isDemo": true
   }
 ]
