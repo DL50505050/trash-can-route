@@ -314,56 +314,248 @@
       cursor: pointer; touch-action: manipulation;
     }
     .undo-btn:disabled { opacity: .5; cursor: default; }
+
+    html, body { background: var(--bg); }
+    .wrap {
+      opacity: 1;
+      transition: opacity 280ms ease;
+      animation: page-in 320ms ease backwards;
+    }
+    .wrap.refresh-dim { opacity: .45; transition: opacity 260ms ease; }
+    .wrap.refresh-out { opacity: 0; transition: opacity 250ms ease; }
+    @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+    .view-enter { animation: view-in 220ms ease backwards; }
+    @keyframes view-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view { display: flex; flex: 1; flex-direction: column; }
+    .start-view { justify-content: center; padding: 24px 0 36px; }
+    .start-intro { text-align: center; margin-bottom: 34px; }
+    .start-logo {
+      display: block; width: 76px; height: 76px; border-radius: 22px;
+      margin: 0 auto 24px;
+      box-shadow: 0 12px 30px rgba(8, 127, 91, .16);
+    }
+    .start-intro h1 { font-size: 40px; letter-spacing: -.045em; }
+    .start-intro .subtitle { font-size: 15px; margin-top: 10px; }
+    .role-list { display: grid; gap: 12px; }
+    .role-card {
+      width: 100%; min-height: 92px; padding: 16px 18px;
+      display: flex; align-items: center; gap: 16px;
+      text-align: left; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow); cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .role-card:hover { border-color: var(--accent); }
+    .role-card:active { transform: scale(.985); background: var(--soft); }
+    .role-avatar {
+      width: 54px; height: 54px; flex: none; border-radius: 17px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--soft); color: var(--accent);
+      font-size: 22px; font-weight: 750;
+    }
+    .role-luke .role-avatar { background: #e8efff; color: #3159b7; }
+    .role-admin { margin-top: 8px; background: #123e30; border-color: #123e30; color: #fff; }
+    .role-admin .role-avatar { background: rgba(255,255,255,.12); color: #fff; }
+    .role-admin .role-copy span, .role-admin .role-arrow { color: #c8dfd5; }
+    .role-admin:active { background: #1b503e; }
+    @media (prefers-color-scheme: dark) {
+      .role-luke .role-avatar { background: #24334f; color: #a9c2ff; }
+      .role-admin { border-color: #2c6550; }
+    }
+    .role-avatar svg { width: 25px; height: 25px; }
+    .role-copy { flex: 1; min-width: 0; }
+    .role-copy strong { display: block; font-size: 21px; letter-spacing: -.025em; font-weight: 650; }
+    .role-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; }
+    .role-arrow { width: 20px; height: 20px; color: var(--muted); flex: none; }
+    .start-footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .switch-btn, .back-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 14px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--text);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .switch-btn svg, .back-btn svg { width: 17px; height: 17px; }
+    .refresh-btn { min-height: 44px; min-width: 112px; justify-content: center; margin-left: auto; }
+    .refresh-btn:active { opacity: .85; }
+    .refresh-btn:disabled { cursor: default; }
+    .refresh-btn.is-refreshing svg { animation: refresh-spin .9s linear infinite; }
+    .refresh-btn.is-updated { color: var(--accent); background: var(--soft); border-color: transparent; }
+    @keyframes refresh-spin { to { transform: rotate(360deg); } }
+    header { margin-bottom: 20px; }
+    header h1:focus, .start-intro h1:focus, #payment-title:focus { outline: none; }
+    .customer-btn {
+      width: 100%; min-height: 64px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 13px;
+      margin-bottom: 20px; border: 0; border-radius: 18px;
+      background: #087f5b; color: #fff; text-align: left;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 6px 18px rgba(8,127,91,.16);
+      transition: transform 160ms ease, background 160ms ease;
+    }
+    .customer-btn:hover { background: #076e4f; }
+    .customer-btn:active { transform: scale(.99); }
+    .customer-icon {
+      width: 40px; height: 40px; border-radius: 12px; flex: none;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,.15);
+    }
+    .customer-icon svg { width: 24px; height: 24px; }
+    .customer-copy { flex: 1; }
+    .customer-copy strong { display: block; font-size: 17px; font-weight: 650; }
+    .customer-copy span { display: block; font-size: 13px; color: #e2f5ec; margin-top: 1px; }
+    .customer-btn > svg { width: 20px; height: 20px; }
+    .refresh-error { margin: -8px 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+    .payment-intro { margin: 26px 0 22px; }
+    .payment-intro h1 { font-size: 36px; }
+    .payment-intro .subtitle { font-size: 16px; margin-top: 8px; }
+    .payment-cards { display: grid; gap: 18px; }
+    .payment-card {
+      background: #fff; color: #17231e;
+      border: 1px solid #e3e8e4; border-radius: 24px;
+      padding: 22px 16px 18px; text-align: center;
+      box-shadow: var(--shadow); color-scheme: light;
+      overflow: hidden;
+    }
+    .payment-card h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
+    .payment-zelle h2 { color: #6d1ed4; }
+    .payment-venmo h2 { color: #111; }
+    .payment-name { margin: 0; font-size: 18px; font-weight: 650; color: #17231e; }
+    .payment-detail { margin: 4px 0 8px; font-size: 16px; color: #46534c; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+    .payment-card img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; background: #fff; }
+    .payment-back-bottom { width: 100%; margin-top: 20px; min-height: 50px; }
+    .payment-toolbar { justify-content: flex-start; margin-bottom: 0; }
+    @media (max-width: 360px) {
+      .start-intro h1 { font-size: 34px; }
+      .role-card { padding: 14px; gap: 12px; }
+      .payment-card { padding-left: 8px; padding-right: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .view-enter, .wrap { animation: none; }
+      .wrap, .wrap.refresh-dim, .wrap.refresh-out { transition: opacity 200ms ease !important; }
+      .refresh-btn.is-refreshing svg { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <img class="logo" src="./apple-touch-icon.png" width="48" height="48" alt="">
-      <div>
-        <h1>Trash Route</h1>
-        <p class="subtitle">Neighborhood trash can service</p>
+  <div class="wrap" id="app">
+    <section class="view start-view" id="start-view" aria-labelledby="start-title">
+      <div class="start-intro">
+        <img class="start-logo" src="./apple-touch-icon.png" width="76" height="76" alt="">
+        <h1 id="start-title" tabindex="-1">Who are you?</h1>
+        <p class="subtitle">Trash Route · Neighborhood trash can service</p>
       </div>
-      <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh latest route">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-        <span>Refresh</span>
+      <div class="role-list">
+        <button type="button" class="role-card" data-role="dalton">
+          <span class="role-avatar" aria-hidden="true">D</span>
+          <span class="role-copy"><strong>Dalton</strong><span id="role-count-dalton">0 stops</span></span>
+          <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="role-card role-luke" data-role="luke">
+          <span class="role-avatar" aria-hidden="true">L</span>
+          <span class="role-copy"><strong>Luke</strong><span id="role-count-luke">1 stop</span></span>
+          <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="role-card role-admin" data-role="all">
+          <span class="role-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="role-copy"><strong>Admin Page</strong><span id="role-count-all">1 stop this week</span></span>
+          <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <p class="start-footer">Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+    </section>
+
+    <div class="view" id="workspace" hidden>
+      <div class="toolbar">
+        <button type="button" class="switch-btn" id="switch-btn" aria-label="Switch person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Switch</span></button>
+        <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh latest route">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+      <p class="refresh-error" id="refresh-error" role="alert" hidden></p>
+      <header>
+        <img class="logo" src="./apple-touch-icon.png" width="48" height="48" alt="">
+        <div>
+          <h1 id="workspace-title" tabindex="-1">Trash Route</h1>
+          <p class="subtitle" id="workspace-subtitle">Neighborhood trash can service</p>
+        </div>
+      </header>
+
+      <button type="button" class="customer-btn" id="show-customer">
+        <span class="customer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 21h.01M18 20h3v-3"/></svg></span>
+        <span class="customer-copy"><strong>Show Customer</strong><span>Payment options · Zelle &amp; Venmo</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
-    </header>
 
-    <nav class="tabs" role="tablist" aria-label="Route views">
-      <button class="tab" role="tab" id="tab-all" data-view="all" aria-controls="panel" aria-selected="true" tabindex="0">All <span class="count" id="count-all"></span></button>
-      <button class="tab" role="tab" id="tab-dalton" data-view="dalton" aria-controls="panel" aria-selected="false" tabindex="-1">Dalton <span class="count" id="count-dalton"></span></button>
-      <button class="tab" role="tab" id="tab-luke" data-view="luke" aria-controls="panel" aria-selected="false" tabindex="-1">Luke <span class="count" id="count-luke"></span></button>
-    </nav>
+      <nav class="tabs" id="admin-tabs" role="tablist" aria-label="Route views" hidden>
+        <button class="tab" role="tab" id="tab-all" data-view="all" aria-controls="panel" aria-selected="true" tabindex="0">All <span class="count" id="count-all"></span></button>
+        <button class="tab" role="tab" id="tab-dalton" data-view="dalton" aria-controls="panel" aria-selected="false" tabindex="-1">Dalton <span class="count" id="count-dalton"></span></button>
+        <button class="tab" role="tab" id="tab-luke" data-view="luke" aria-controls="panel" aria-selected="false" tabindex="-1">Luke <span class="count" id="count-luke"></span></button>
+      </nav>
 
-    <main>
-      <div id="panel" role="tabpanel" aria-labelledby="tab-all"></div>
-      <div class="actions">
-        <div class="action-row" id="action-row">
-          <button type="button" class="undo-btn" id="undo">Undo last</button>
-          <button type="button" class="reset" id="reset">Reset checks</button>
-        </div>
-        <div class="confirm" id="confirm" hidden>
-          <p>Clear all checkmarks for Dalton and Luke to start a new week?</p>
-          <div class="confirm-buttons">
-            <button type="button" class="reset" id="cancel">Cancel</button>
-            <button type="button" class="reset danger" id="confirm-reset">Clear all checks</button>
+      <main>
+        <div id="panel" role="region" aria-labelledby="workspace-title"></div>
+        <div class="actions">
+          <div class="action-row" id="action-row">
+            <button type="button" class="undo-btn" id="undo">Undo last</button>
+            <button type="button" class="reset" id="reset">Reset checks</button>
           </div>
+          <div class="confirm" id="confirm" hidden>
+            <p>Clear all checkmarks for Dalton and Luke to start a new week?</p>
+            <div class="confirm-buttons">
+              <button type="button" class="reset" id="cancel">Cancel</button>
+              <button type="button" class="reset danger" id="confirm-reset">Clear all checks</button>
+            </div>
+          </div>
+          <p class="device-note" id="storage-note">Checks are saved on this device only.</p>
         </div>
-        <p class="device-note" id="storage-note">Checks are saved on this device only.</p>
-      </div>
-    </main>
+      </main>
 
-    <footer>
-      <p>Sunday 8:00 PM curb drop-off · Monday after-school return</p>
-    </footer>
+      <footer>
+        <p>Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+      </footer>
+    </div>
+
+    <section class="view" id="payment-view" aria-labelledby="payment-title" hidden>
+      <div class="toolbar payment-toolbar">
+        <button type="button" class="back-btn" id="back-route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back to route</span></button>
+      </div>
+      <div class="payment-intro">
+        <h1 id="payment-title" tabindex="-1">Pay Here</h1>
+        <p class="subtitle">Scan either code with your phone camera to pay.</p>
+      </div>
+      <div class="payment-cards">
+        <article class="payment-card payment-zelle" aria-labelledby="zelle-title">
+          <h2 id="zelle-title">Zelle</h2>
+          <p class="payment-name">Dalton Overholser</p>
+          <p class="payment-detail">404-550-6523</p>
+          <img src="./qr-zelle.png" width="648" height="812" alt="Zelle payment QR code for Dalton Overholser">
+        </article>
+        <article class="payment-card payment-venmo" aria-labelledby="venmo-title">
+          <h2 id="venmo-title">Venmo</h2>
+          <p class="payment-name">Dalton Overholser</p>
+          <p class="payment-detail">@Dalton_013</p>
+          <img src="./qr-venmo.png" width="898" height="1079" alt="Venmo payment QR code for Dalton Overholser">
+        </article>
+      </div>
+      <button type="button" class="back-btn payment-back-bottom" id="back-route-bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back to route</span></button>
+    </section>
   </div>
   <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    // Add stops here. runner must be "dalton" or "luke".
-    const STOPS = [
+    const APP_VERSION = "2026-12-28.1";
+    // Primary data lives in stops.json. Keep this fallback in sync.
+    // runner must be "dalton" or "luke".
+    let STOPS = [
       { houseNumber: 2850, street: "Gainesway Court", customer: "Dalton Overholser", plan: "$25/mo · 6-mo prepay", runner: "luke" }
     ];
 
@@ -377,6 +569,7 @@
     const confirmBox = document.getElementById("confirm");
     const announcer = document.getElementById("announcer");
     let currentView = "all";
+    let currentRole = null;
     let completed = new Set();
     let storageAvailable = true;
 
@@ -502,8 +695,7 @@
 
         lastPercentages[view] = progress.percentage;
       });
-      resetButton.disabled = completed.size === 0;
-      undoButton.disabled = completed.size === 0;
+      updateActionButtons();
     }
 
     function allDoneCard(total) {
@@ -588,13 +780,22 @@
 
     function render(animateFromLast = false) {
       VIEWS.forEach(view => {
+        const n = getStops(view).length;
+        document.getElementById("role-count-" + view).textContent =
+          n + (n === 1 ? " stop" : " stops") + (view === "all" ? " this week" : "");
         const tab = document.getElementById("tab-" + view);
         const selected = view === currentView;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
         document.getElementById("count-" + view).textContent = String(getStops(view).length);
       });
-      panel.setAttribute("aria-labelledby", "tab-" + currentView);
+      if (currentRole === "all") {
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", "tab-" + currentView);
+      } else {
+        panel.setAttribute("role", "region");
+        panel.setAttribute("aria-labelledby", "workspace-title");
+      }
       panel.replaceChildren();
 
       const stops = getStops(currentView);
@@ -651,11 +852,23 @@
       VIEWS.forEach(view => {
         lastPercentages[view] = getProgress(getStops(view)).percentage;
       });
+      updateActionButtons();
+    }
+
+    function undoableKeys() {
+      const ordered = [...completed];
+      if (currentView === "all") return ordered;
+      const visible = new Set(getStops(currentView).map(stopKey));
+      return ordered.filter(key => visible.has(key));
+    }
+
+    function updateActionButtons() {
       resetButton.disabled = completed.size === 0;
-      undoButton.disabled = completed.size === 0;
+      undoButton.disabled = undoableKeys().length === 0;
     }
 
     function selectView(view, focus = false) {
+      if (currentRole !== "all" && currentRole !== view) return;
       currentView = view;
       render();
       if (focus) document.getElementById("tab-" + view).focus();
@@ -683,7 +896,7 @@
 
     undoButton.addEventListener("click", () => {
       if (storageAvailable) loadChecks();
-      const ordered = [...completed];
+      const ordered = undoableKeys();
       if (ordered.length === 0) return;
       const lastKey = ordered[ordered.length - 1];
       completed.delete(lastKey);
@@ -710,7 +923,7 @@
       saveChecks();
       closeConfirm();
       render(true);
-      document.getElementById("tab-" + currentView).focus({ preventScroll: true });
+      document.getElementById("workspace-title").focus({ preventScroll: true });
       announcer.textContent = "All checks cleared.";
     });
 
@@ -731,21 +944,199 @@
       if (document.visibilityState === "visible" && storageAvailable) refreshSavedChecks();
     });
 
+    const app = document.getElementById("app");
+    const startView = document.getElementById("start-view");
+    const workspace = document.getElementById("workspace");
+    const paymentView = document.getElementById("payment-view");
+    const adminTabs = document.getElementById("admin-tabs");
+    const refreshButton = document.getElementById("refresh-btn");
+    const refreshError = document.getElementById("refresh-error");
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let routeScroll = 0;
+    let refreshing = false;
+    let updatedTimer = null;
+
+    function showView(view, focusId) {
+      [startView, workspace, paymentView].forEach(node => {
+        node.hidden = node !== view;
+        node.classList.remove("view-enter");
+      });
+      void view.offsetWidth;
+      view.classList.add("view-enter");
+      window.scrollTo(0, 0);
+      if (focusId) document.getElementById(focusId).focus({ preventScroll: true });
+    }
+
+    function openRole(role) {
+      if (!VIEWS.includes(role)) return;
+      currentRole = role;
+      currentView = role;
+      closeConfirm();
+      adminTabs.hidden = role !== "all";
+      document.getElementById("workspace-title").textContent =
+        role === "all" ? "Admin Page" : RUNNERS[role] + "'s route";
+      document.getElementById("workspace-subtitle").textContent =
+        role === "all" ? "All routes for this week" : "Neighborhood trash can service";
+      refreshError.hidden = true;
+      render();
+      showView(workspace, "workspace-title");
+    }
+
+    document.querySelectorAll("[data-role]").forEach(button => {
+      button.addEventListener("click", () => openRole(button.dataset.role));
+    });
+
+    document.getElementById("switch-btn").addEventListener("click", () => {
+      const previous = currentRole;
+      currentRole = null;
+      closeConfirm();
+      render();
+      showView(startView, "start-title");
+      if (previous) {
+        const button = document.querySelector('[data-role="' + previous + '"]');
+        if (button) button.focus({ preventScroll: true });
+      }
+    });
+
+    document.getElementById("show-customer").addEventListener("click", () => {
+      routeScroll = window.scrollY;
+      showView(paymentView, "payment-title");
+    });
+
+    function backToRoute() {
+      showView(workspace, "show-customer");
+      window.scrollTo(0, routeScroll);
+    }
+    document.getElementById("back-route").addEventListener("click", backToRoute);
+    document.getElementById("back-route-bottom").addEventListener("click", backToRoute);
+
+    async function fetchFresh(path, timestamp) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch("./" + path + "?r=" + timestamp, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Request failed: " + response.status);
+        const text = await response.text();
+        return text;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchStops(timestamp) {
+      const data = JSON.parse(await fetchFresh("stops.json", timestamp));
+      if (!Array.isArray(data) || !data.every(stop =>
+        stop && typeof stop === "object" &&
+        (typeof stop.houseNumber === "number" || typeof stop.houseNumber === "string") &&
+        typeof stop.street === "string" &&
+        (stop.runner === "dalton" || stop.runner === "luke")
+      )) throw new Error("Invalid route data");
+      return data;
+    }
+
+    async function refreshRoute() {
+      if (refreshing) return;
+      refreshing = true;
+      clearTimeout(updatedTimer);
+      const label = refreshButton.querySelector("span");
+      refreshButton.disabled = true;
+      refreshButton.classList.remove("is-updated");
+      refreshButton.classList.add("is-refreshing");
+      refreshButton.setAttribute("aria-busy", "true");
+      label.textContent = "Refreshing";
+      refreshError.hidden = true;
+      app.classList.add("refresh-dim");
+      workspace.inert = true;
+      let reloading = false;
+
+      try {
+        const timestamp = Date.now();
+        const results = await Promise.allSettled([
+          fetchStops(timestamp),
+          fetchFresh("index.html", timestamp),
+          wait(600)
+        ]);
+
+        const html = results[1].status === "fulfilled" ? results[1].value : "";
+        const match = html.match(/const APP_VERSION\s*=\s*["']([^"']+)["']/);
+        if (match && match[1] > APP_VERSION) {
+          app.classList.remove("refresh-dim");
+          app.classList.add("refresh-out");
+          await wait(250);
+          try {
+            sessionStorage.setItem("trash-route-refresh-role", JSON.stringify({
+              role: currentRole,
+              view: currentView,
+              at: Date.now()
+            }));
+          } catch (error) {}
+          const nextUrl = new URL("./", window.location.href);
+          nextUrl.searchParams.set("r", String(Date.now()));
+          reloading = true;
+          window.location.replace(nextUrl.toString());
+          return;
+        }
+
+        if (results[0].status !== "fulfilled") throw results[0].reason;
+        if (results[1].status !== "fulfilled") throw results[1].reason;
+
+        STOPS = results[0].value;
+        if (storageAvailable) loadChecks();
+        updateStorageNote();
+        if (completed.size === 0) closeConfirm();
+        render(true);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        label.textContent = "Updated";
+        refreshButton.classList.add("is-updated");
+        announcer.textContent = "Route updated.";
+      } catch (error) {
+        label.textContent = "Refresh";
+        refreshError.textContent = "Couldn't refresh. Check your connection and try again. Your route and checks are still here.";
+        refreshError.hidden = false;
+      } finally {
+        if (!reloading) {
+          app.classList.remove("refresh-dim", "refresh-out");
+          refreshButton.classList.remove("is-refreshing");
+          refreshButton.removeAttribute("aria-busy");
+          workspace.inert = false;
+          refreshButton.disabled = false;
+          refreshing = false;
+          updatedTimer = setTimeout(() => {
+            label.textContent = "Refresh";
+            refreshButton.classList.remove("is-updated");
+          }, 1800);
+        }
+      }
+    }
+
+    refreshButton.addEventListener("click", refreshRoute);
+
     loadChecks();
     updateStorageNote();
     render();
 
-    const refreshButton = document.getElementById("refresh-btn");
-    if (refreshButton) {
-      refreshButton.addEventListener("click", () => {
-        refreshButton.disabled = true;
-        const label = refreshButton.querySelector("span");
-        if (label) label.textContent = "Refreshing...";
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set("r", String(Date.now()));
-        window.location.replace(nextUrl.toString());
-      });
-    }
+    // Restore the workspace only when Refresh itself loaded a newer app version.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("trash-route-refresh-role") || "null");
+      sessionStorage.removeItem("trash-route-refresh-role");
+      if (saved && VIEWS.includes(saved.role) && Date.now() - saved.at < 60000) {
+        openRole(saved.role);
+        if (saved.role === "all" && VIEWS.includes(saved.view)) selectView(saved.view);
+      }
+    } catch (error) {}
+
+    fetchStops(Date.now()).then(data => {
+      if (refreshing) return;
+      if (JSON.stringify(data) !== JSON.stringify(STOPS)) {
+        STOPS = data;
+        render(true);
+      }
+    }).catch(() => {
+      // The inline fallback remains available if the network request fails.
+    });
   </script>
 </body>
 </html>
