@@ -6,5 +6,43 @@
     "plan": "$25/mo · 6-mo prepay",
     "runner": "luke",
     "notes": ""
+  },
+  {
+    "houseNumber": 2860,
+    "street": "Gainesway Court",
+    "customer": "Sarah Jenkins",
+    "plan": "$10/wk",
+    "runner": "luke",
+    "notes": "Dog in backyard — latch side gate",
+    "minutesFromPrev": 1
+  },
+  {
+    "houseNumber": 2865,
+    "street": "Gainesway Court",
+    "customer": "Marcus Reed",
+    "plan": "$25/mo · 6-mo prepay",
+    "runner": "luke",
+    "notes": "2 bins behind left garage door",
+    "minutesFromPrev": 1
+  },
+  {
+    "houseNumber": 2875,
+    "street": "Gainesway Court",
+    "customer": "Elena Carter",
+    "plan": "$10/wk",
+    "runner": "luke",
+    "paused": true,
+    "pausedReason": "Out of town this week",
+    "notes": "Resume next Sunday",
+    "minutesFromPrev": 1
+  },
+  {
+    "houseNumber": 2880,
+    "street": "Gainesway Court",
+    "customer": "Tom Brooks",
+    "plan": "$10/wk",
+    "runner": "luke",
+    "notes": "Gate code #4421",
+    "minutesFromPrev": 2
   }
 ]

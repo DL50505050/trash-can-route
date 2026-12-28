@@ -955,6 +955,44 @@
     }
     .paused-reason { margin: 7px 0 0; font-size: 13px; white-space: pre-wrap; }
 
+
+    .autosave-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--glass);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 550;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .autosave-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-fill);
+      flex: none;
+    }
+    .autosave-indicator.save-error { color: var(--danger); }
+    .autosave-indicator.save-error .autosave-dot { background: var(--danger); }
+    .autosave-indicator.save-pulse { animation: save-pulse 650ms ease; }
+    .start-save { display: flex; justify-content: center; margin-top: 10px; }
+    @keyframes save-pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+      35% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(16,185,129,.16); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .autosave-indicator.save-pulse { animation: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -983,6 +1021,7 @@
         </button>
       </div>
       <p class="start-footer">Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+      <div class="start-save"><span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span></div>
     </section>
 
     <div class="view" id="workspace" hidden>
@@ -999,6 +1038,7 @@
         <div>
           <h1 id="workspace-title" tabindex="-1">Trash Route</h1>
           <p class="subtitle" id="workspace-subtitle">Neighborhood trash can service</p>
+          <span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span>
         </div>
       </header>
 
@@ -1066,13 +1106,17 @@
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    const APP_VERSION = "2026-12-28.3";
+    const APP_VERSION = "2026-12-28.4";
     // Primary data lives in stops.json. Keep this fallback in sync.
     // runner must be "dalton" or "luke".
     // Optional fields: notes (string), routeOrder (number), minutesFromPrev (number),
     // paused (boolean), pausedReason (string).
     let STOPS = [
-      { houseNumber: 2850, street: "Gainesway Court", customer: "Dalton Overholser", plan: "$25/mo · 6-mo prepay", runner: "luke", notes: "" }
+      {"houseNumber": 2850, "street": "Gainesway Court", "customer": "Dalton Overholser", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": ""},
+      {"houseNumber": 2860, "street": "Gainesway Court", "customer": "Sarah Jenkins", "plan": "$10/wk", "runner": "luke", "notes": "Dog in backyard — latch side gate", "minutesFromPrev": 1},
+      {"houseNumber": 2865, "street": "Gainesway Court", "customer": "Marcus Reed", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "2 bins behind left garage door", "minutesFromPrev": 1},
+      {"houseNumber": 2875, "street": "Gainesway Court", "customer": "Elena Carter", "plan": "$10/wk", "runner": "luke", "paused": true, "pausedReason": "Out of town this week", "notes": "Resume next Sunday", "minutesFromPrev": 1},
+      {"houseNumber": 2880, "street": "Gainesway Court", "customer": "Tom Brooks", "plan": "$10/wk", "runner": "luke", "notes": "Gate code #4421", "minutesFromPrev": 2}
     ];
 
     const HOME_BASE = { houseNumber: 2850, street: "Gainesway Court", neighborhood: "Creekstone Estates", city: "Cumming, GA" };
@@ -1095,29 +1139,285 @@
       return JSON.stringify([stop.runner, String(stop.houseNumber), stop.street]);
     }
 
-    function loadChecks() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        completed = new Set(Array.isArray(saved) ? saved.filter(item => typeof item === "string") : []);
-      } catch (error) {
-        storageAvailable = false;
-      }
+    const STATE_KEY = "neighborhood-trash-route-state-v2";
+    let saveRevision = 0;
+    let lastSavedAt = 0;
+    let localSaved = false;
+    let dbSaved = false;
+    let dbPromise = null;
+    let storageReady = false;
+    let savePulseTimer = null;
+    let saveSequence = 0;
+    let pendingSave = Promise.resolve();
+    let initialDefault = false;
+    let savedRole = null;
+    let savedView = "all";
+
+    function validState(state) {
+      return state && state.schema === 2 &&
+        Number.isFinite(state.revision) && Array.isArray(state.checks);
     }
 
-    function saveChecks() {
+    function snapshot() {
+      const checks = [...completed];
+      return {
+        schema: 2,
+        revision: saveRevision,
+        savedAt: lastSavedAt,
+        checks,
+        undo: checks.slice(),
+        role: savedRole,
+        view: savedView,
+        initialDefault: initialDefault
+      };
+    }
+
+    function readLocal() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
-        storageAvailable = true;
-      } catch (error) {
-        storageAvailable = false;
+        let state = null;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+          if (validState(parsed)) state = parsed;
+        } catch (error) {}
+        if (state) return state;
+        const legacy = localStorage.getItem(STORAGE_KEY);
+        if (legacy !== null) {
+          const parsed = JSON.parse(legacy);
+          if (Array.isArray(parsed)) {
+            const checks = parsed.filter(item => typeof item === "string");
+            return { schema: 2, revision: 0, savedAt: 0, checks, undo: checks.slice(), role: null, view: "all", legacy: true };
+          }
+        }
+      } catch (error) {}
+      return null;
+    }
+
+    function openDatabase() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        try {
+          const request = indexedDB.open("neighborhood-trash-route", 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains("state")) {
+              request.result.createObjectStore("state");
+            }
+          };
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onversionchange = () => { db.close(); dbPromise = null; };
+            db.onclose = () => { dbPromise = null; };
+            resolve(db);
+          };
+          request.onerror = () => reject(request.error || new Error("IndexedDB unavailable"));
+          request.onblocked = () => reject(new Error("IndexedDB blocked"));
+        } catch (error) {
+          reject(error);
+        }
+      }).catch(error => {
+        dbPromise = null;
+        throw error;
+      });
+      return dbPromise;
+    }
+
+    async function databaseState(writeState = null) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        let result = null;
+        try {
+          const tx = db.transaction("state", writeState ? "readwrite" : "readonly");
+          const store = tx.objectStore("state");
+          const request = store.get("progress");
+          request.onsuccess = () => {
+            try {
+              const existing = validState(request.result) ? request.result : null;
+              result = existing;
+              if (writeState && existing && writeState.initialDefault) {
+                result = existing;
+              } else if (writeState && (!existing || writeState.revision >= existing.revision)) {
+                store.put(writeState, "progress");
+                result = writeState;
+              }
+            } catch (error) {
+              try { tx.abort(); } catch (abortError) {}
+              reject(error);
+            }
+          };
+          tx.oncomplete = () => resolve(result);
+          tx.onerror = () => reject(tx.error || new Error("IndexedDB transaction failed"));
+          tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    }
+
+    function withTimeout(promise, ms = 1500) {
+      return Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve(null), ms))
+      ]);
+    }
+
+    function applyState(state) {
+      if (!validState(state)) return false;
+      if (state.revision < saveRevision) return false;
+      const before = JSON.stringify([...completed]);
+      if (state.revision === saveRevision && saveRevision !== 0) {
+        // Same revision represents the same saved progress.
+        return false;
       }
-      updateStorageNote();
+      completed = new Set(state.checks.filter(item => typeof item === "string"));
+      saveRevision = state.revision;
+      lastSavedAt = state.savedAt || 0;
+      savedRole = VIEWS.includes(state.role) ? state.role : null;
+      savedView = VIEWS.includes(state.view) ? state.view : "all";
+      return before !== JSON.stringify([...completed]);
+    }
+
+    function loadChecks() {
+      const local = readLocal();
+      if (local) {
+        // Legacy data is only used before a versioned state exists.
+        if (!local.legacy || saveRevision === 0) applyState(local);
+      }
     }
 
     function updateStorageNote() {
-      document.getElementById("storage-note").textContent = storageAvailable
-        ? "Checks are saved on this device only."
+      storageAvailable = localSaved || dbSaved;
+      document.getElementById("storage-note").textContent = storageAvailable || !storageReady
+        ? "Checks are saved automatically on this device only."
         : "This browser couldn't save your checks. They may be lost when you close this page.";
+      document.querySelectorAll(".autosave-indicator").forEach(node => {
+        node.classList.toggle("save-error", storageReady && !storageAvailable);
+        const label = node.querySelector(".autosave-label");
+        if (!storageAvailable) {
+          label.textContent = storageReady ? "Not saved" : "Saving…";
+        } else if (lastSavedAt) {
+          const time = new Date(lastSavedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          label.textContent = "Saved · " + time;
+        } else {
+          label.textContent = "Auto-saved";
+        }
+      });
+    }
+
+    function pulseSaved() {
+      document.querySelectorAll(".autosave-indicator").forEach(node => {
+        node.classList.remove("save-pulse");
+        void node.offsetWidth;
+        node.classList.add("save-pulse");
+      });
+      clearTimeout(savePulseTimer);
+      savePulseTimer = setTimeout(() => {
+        document.querySelectorAll(".autosave-indicator").forEach(node => node.classList.remove("save-pulse"));
+      }, 700);
+    }
+
+    function persistSnapshot(changed = false) {
+      if (!storageReady && !changed) return Promise.resolve();
+      const state = snapshot();
+      const sequence = ++saveSequence;
+      let wroteLocal = false;
+      try {
+        // Write the versioned snapshot first so recovery always knows which copy is newest.
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        wroteLocal = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checks));
+        } catch (error) {}
+      } catch (error) {}
+      localSaved = wroteLocal;
+      updateStorageNote();
+
+      const dbWrite = databaseState(state).then(stored => {
+        dbSaved = true;
+        if (stored && (stored.revision > saveRevision ||
+            (state.initialDefault && initialDefault && stored.revision !== saveRevision))) {
+          if (state.initialDefault && initialDefault) saveRevision = 0;
+          const changedByOther = applyState(stored);
+          initialDefault = false;
+          if (storageReady) {
+            if (changedByOther) render(true);
+            persistSnapshot(false);
+          }
+        }
+        updateStorageNote();
+      }).catch(() => {
+        if (sequence === saveSequence) dbSaved = false;
+        updateStorageNote();
+      });
+      pendingSave = dbWrite;
+      if (changed) {
+        pulseSaved();
+        try { if (saveChannel) saveChannel.postMessage({ type: "saved" }); } catch (error) {}
+      }
+      return dbWrite;
+    }
+
+    let saveChannel = null;
+    try {
+      if ("BroadcastChannel" in window) saveChannel = new BroadcastChannel("neighborhood-trash-route-save");
+    } catch (error) {}
+
+    function nextRevision() {
+      initialDefault = false;
+      loadChecksRevision();
+      saveRevision = Math.max(Date.now(), saveRevision + 1);
+      lastSavedAt = Date.now();
+    }
+
+    let knownRevision = 0;
+    function loadChecksRevision() {
+      const local = readLocal();
+      if (local) knownRevision = Math.max(knownRevision, local.revision);
+      saveRevision = Math.max(saveRevision, knownRevision);
+    }
+
+    function saveChecks() {
+      nextRevision();
+      return persistSnapshot(true);
+    }
+
+    function saveSelection() {
+      if (storageReady) loadChecks();
+      savedRole = currentRole;
+      savedView = currentView;
+      if (storageReady) saveChecks();
+    }
+
+    async function reconcileSaved() {
+      const before = JSON.stringify([...completed]);
+      loadChecks();
+      try {
+        const stored = await withTimeout(databaseState());
+        if (stored) {
+          knownRevision = Math.max(knownRevision, stored.revision);
+          applyState(stored);
+        }
+      } catch (error) {}
+      return before !== JSON.stringify([...completed]);
+    }
+
+    async function backupSaved() {
+      if (!storageReady) return;
+      const changed = await reconcileSaved();
+      if (changed) {
+        if (completed.size === 0) closeConfirm();
+        render(true);
+      }
+      await persistSnapshot(false);
+    }
+
+    function backupImmediately() {
+      if (!storageReady) return;
+      const changed = (() => {
+        const before = JSON.stringify([...completed]);
+        loadChecks();
+        return before !== JSON.stringify([...completed]);
+      })();
+      if (changed) render();
+      persistSnapshot(false);
     }
 
     function normalizeStreet(street) {
@@ -1350,7 +1650,7 @@
         if (!checkbox.checked) return;
         checkbox.disabled = true;
         label.classList.add("done");
-        if (storageAvailable) loadChecks();
+        loadChecks();
         completed.add(key);
         saveChecks();
         updateProgressInPlace();
@@ -1541,6 +1841,7 @@
       if (currentRole !== "all" && currentRole !== view) return;
       currentView = view;
       render();
+      saveSelection();
       panel.classList.remove("panel-enter");
       void panel.offsetWidth;
       panel.classList.add("panel-enter");
@@ -1568,7 +1869,7 @@
     }
 
     undoButton.addEventListener("click", () => {
-      if (storageAvailable) loadChecks();
+      loadChecks();
       const ordered = undoableKeys();
       if (ordered.length === 0) return;
       const lastKey = ordered[ordered.length - 1];
@@ -1601,21 +1902,29 @@
     });
 
     function refreshSavedChecks() {
+      const before = JSON.stringify([...completed]);
       loadChecks();
       updateStorageNote();
       if (completed.size === 0) closeConfirm();
-      render();
+      if (before !== JSON.stringify([...completed])) render();
+      backupSaved();
     }
 
     window.addEventListener("storage", event => {
-      if (event.key === STORAGE_KEY || event.key === null) refreshSavedChecks();
+      if (event.key === STORAGE_KEY || event.key === STATE_KEY || event.key === null) refreshSavedChecks();
     });
+    if (saveChannel) {
+      saveChannel.onmessage = () => { if (storageReady) backupSaved(); };
+    }
+    window.addEventListener("pagehide", backupImmediately);
     window.addEventListener("pageshow", event => {
       if (event.persisted) refreshSavedChecks();
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && storageAvailable) refreshSavedChecks();
+      if (document.visibilityState === "hidden") backupImmediately();
+      else if (document.visibilityState === "visible") refreshSavedChecks();
     });
+    setInterval(() => { backupSaved(); }, 30000);
 
     const app = document.getElementById("app");
     const startView = document.getElementById("start-view");
@@ -1697,6 +2006,7 @@
       refreshError.hidden = true;
       render();
       showView(workspace, "workspace-title");
+      saveSelection();
     }
 
     document.querySelectorAll("[data-role]").forEach(button => {
@@ -1708,6 +2018,7 @@
       currentRole = null;
       closeConfirm();
       render();
+      saveSelection();
       showView(startView, "start-title");
       if (previous) {
         const button = document.querySelector('[data-role="' + previous + '"]');
@@ -1757,6 +2068,7 @@
     async function refreshRoute() {
       if (refreshing) return;
       refreshing = true;
+      backupImmediately();
       clearTimeout(updatedTimer);
       const label = refreshButton.querySelector("span");
       refreshButton.disabled = true;
@@ -1780,6 +2092,7 @@
         const html = results[1].status === "fulfilled" ? results[1].value : "";
         const match = html.match(/const APP_VERSION\s*=\s*["']([^"']+)["']/);
         if (match && match[1] > APP_VERSION) {
+          await withTimeout(backupSaved());
           app.classList.remove("refresh-dim");
           app.classList.add("refresh-out");
           await wait(250);
@@ -1801,7 +2114,7 @@
         if (results[1].status !== "fulfilled") throw results[1].reason;
 
         STOPS = results[0].value;
-        if (storageAvailable) loadChecks();
+        await withTimeout(backupSaved());
         updateStorageNote();
         if (completed.size === 0) closeConfirm();
         render(true);
@@ -1844,6 +2157,27 @@
         if (saved.role === "all" && VIEWS.includes(saved.view)) selectView(saved.view);
       }
     } catch (error) {}
+
+    // Restore from either storage layer before allowing changes.
+    app.inert = true;
+    (async () => {
+      try {
+        await reconcileSaved();
+      } finally {
+        storageReady = true;
+        app.inert = false;
+      }
+      if (saveRevision === 0) {
+        initialDefault = completed.size === 0 && !readLocal();
+        saveRevision = Date.now();
+        lastSavedAt = Date.now();
+      }
+      render();
+      await persistSnapshot(false);
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch (error) {}
+    })();
 
     fetchStops(Date.now()).then(data => {
       if (refreshing) return;
