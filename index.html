@@ -441,6 +441,520 @@
       .wrap, .wrap.refresh-dim, .wrap.refresh-out { transition: opacity 200ms ease !important; }
       .refresh-btn.is-refreshing svg { animation: none; }
     }
+
+    /* Modern frosted-glass route interface */
+    :root {
+      --bg: #eef3f1;
+      --surface: #ffffff;
+      --glass: rgba(255, 255, 255, .68);
+      --glass-hover: rgba(255, 255, 255, .88);
+      --glass-border: rgba(255, 255, 255, .92);
+      --hairline: rgba(30, 65, 51, .10);
+      --text: #12201b;
+      --muted: #52645c;
+      --line: rgba(30, 65, 51, .12);
+      --accent: #047857;
+      --accent-fill: #059669;
+      --soft: rgba(16, 185, 129, .12);
+      --track: rgba(30, 65, 51, .10);
+      --segment: rgba(255, 255, 255, .48);
+      --check-border: #8da49a;
+      --shadow: 0 1px 2px rgba(15, 35, 28, .04), 0 12px 32px -12px rgba(15, 45, 35, .14);
+      --shadow-lift: 0 2px 4px rgba(15, 35, 28, .05), 0 18px 36px -12px rgba(15, 65, 48, .22);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, .95);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080d0c;
+        --surface: #17221e;
+        --glass: rgba(27, 39, 35, .66);
+        --glass-hover: rgba(37, 53, 46, .82);
+        --glass-border: rgba(255, 255, 255, .11);
+        --hairline: rgba(255, 255, 255, .08);
+        --text: #f0f6f2;
+        --muted: #a6b8af;
+        --line: rgba(255, 255, 255, .10);
+        --accent: #6ee7b7;
+        --accent-fill: #10b981;
+        --soft: rgba(52, 211, 153, .13);
+        --track: rgba(255, 255, 255, .10);
+        --segment: rgba(255, 255, 255, .05);
+        --check-border: #789187;
+        --danger: #ffaaa2;
+        --danger-soft: rgba(127, 45, 39, .55);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 16px 36px -16px rgba(0, 0, 0, .65);
+        --shadow-lift: 0 2px 6px rgba(0, 0, 0, .3), 0 20px 42px -14px rgba(0, 0, 0, .75);
+        --highlight: inset 0 1px 0 rgba(255, 255, 255, .10);
+      }
+    }
+    html { background: var(--bg); min-height: 100%; }
+    body {
+      background: var(--bg);
+      isolation: isolate;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 55% at 0% 0%, rgba(110, 211, 174, .30), transparent 70%),
+        radial-gradient(ellipse 80% 50% at 100% 18%, rgba(148, 181, 220, .30), transparent 72%),
+        radial-gradient(ellipse 90% 60% at 65% 100%, rgba(130, 207, 184, .24), transparent 72%),
+        linear-gradient(180deg, #f3f6f5 0%, #e9efee 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      body::before {
+        background:
+          radial-gradient(ellipse 90% 50% at 0% 0%, rgba(16, 140, 101, .25), transparent 70%),
+          radial-gradient(ellipse 80% 50% at 100% 20%, rgba(45, 76, 125, .25), transparent 72%),
+          radial-gradient(ellipse 90% 55% at 60% 100%, rgba(12, 110, 88, .18), transparent 72%),
+          linear-gradient(180deg, #0b1110 0%, #070a09 100%);
+      }
+    }
+    .wrap {
+      padding-top: calc(24px + env(safe-area-inset-top));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .summary, .section-head, .all-done, .confirm, .tabs {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: var(--highlight), 0 0 0 1px var(--hairline), var(--shadow);
+    }
+
+    button, .stop, .check {
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, opacity 220ms ease;
+      touch-action: manipulation;
+    }
+    button, .stop {
+      background-color: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--highlight), 0 0 0 1px var(--hairline), var(--shadow);
+    }
+    button:focus-visible, .stop:focus-within, .check:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      box-shadow: var(--highlight), var(--shadow-lift);
+    }
+    .stop:focus-within .check:focus-visible { outline-offset: 2px; }
+    button:focus-visible, .stop:focus-within {
+      transform: translateY(-2px);
+    }
+    button:not(:disabled):active,
+    .stop:active,
+    .stop:active .check,
+    .check:not(:disabled):active {
+      transform: scale(0.965);
+      box-shadow: var(--highlight), 0 0 0 1px var(--hairline), 0 2px 8px rgba(15, 35, 28, .10);
+    }
+    button:disabled { cursor: default; }
+    @media all {
+      button:not(:disabled):hover, .stop:hover {
+        transform: translateY(-2px);
+        background-color: var(--glass-hover);
+        box-shadow: var(--highlight), 0 0 0 1px rgba(16, 185, 129, .30), var(--shadow-lift);
+      }
+      .stop:hover .check, .check:not(:disabled):hover {
+        border-color: var(--accent);
+      }
+      button:not(:disabled):active, .stop:active {
+        transform: scale(0.965);
+      }
+    }
+
+    .toolbar { margin-bottom: 24px; }
+    .switch-btn, .back-btn, .refresh-btn {
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-size: 14px;
+      letter-spacing: -.01em;
+    }
+    .refresh-btn { min-width: 120px; }
+    .refresh-btn:active { opacity: 1; }
+    .refresh-btn.is-updated {
+      color: var(--accent);
+      background-color: var(--glass);
+      border-color: rgba(16, 185, 129, .4);
+    }
+    header { margin-bottom: 22px; gap: 14px; }
+    .logo {
+      border-radius: 16px;
+      box-shadow: 0 8px 20px -8px rgba(5, 100, 70, .4), 0 0 0 1px var(--glass-border);
+    }
+    h1 { font-size: 30px; font-weight: 750; letter-spacing: -.045em; }
+    .subtitle { font-size: 13px; }
+
+    .start-view { padding: 20px 0 28px; }
+    .start-intro { margin-bottom: 32px; }
+    .start-logo {
+      width: 84px; height: 84px;
+      border-radius: 25px;
+      margin-bottom: 26px;
+      box-shadow: 0 18px 40px -12px rgba(5, 100, 70, .38), 0 0 0 5px var(--glass);
+    }
+    .start-intro h1 { font-size: 44px; font-weight: 750; letter-spacing: -.055em; }
+    .start-intro .subtitle { font-size: 14px; margin-top: 12px; }
+    .role-list { gap: 14px; }
+    .role-card {
+      min-height: 100px;
+      padding: 18px;
+      border-radius: 26px;
+    }
+    .role-avatar {
+      width: 56px; height: 56px;
+      border-radius: 19px;
+      background: var(--soft);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 1px var(--line);
+      font-weight: 700;
+    }
+    .role-luke .role-avatar { background: rgba(99, 132, 220, .14); color: #3159b7; }
+    .role-copy strong { font-size: 22px; font-weight: 700; letter-spacing: -.035em; }
+    .role-admin, .role-admin:hover {
+      background-color: rgba(13, 67, 51, .88);
+      border-color: rgba(255,255,255,.20);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 32px -12px rgba(5, 60, 43, .45);
+    }
+    .role-admin { margin-top: 6px; }
+    .role-admin:active { background-color: rgba(23, 85, 64, .94); }
+    @media (prefers-color-scheme: dark) {
+      .role-luke .role-avatar { background: rgba(129, 160, 255, .15); color: #b4c8ff; }
+      .role-admin, .role-admin:hover {
+        background-color: rgba(16, 83, 62, .78);
+        border-color: rgba(110, 231, 183, .25);
+      }
+    }
+
+    .customer-btn, .customer-btn:hover {
+      background-color: rgba(4, 120, 87, .90);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 26px -10px rgba(4, 120, 87, .5);
+    }
+    .customer-btn {
+      border-radius: 999px;
+      min-height: 60px;
+      padding: 9px 18px 9px 10px;
+      margin-bottom: 18px;
+    }
+    .customer-icon { border-radius: 50%; }
+    .customer-copy strong { font-size: 16px; }
+    .customer-copy span { font-size: 12px; color: #ecfdf5; }
+
+    .tabs {
+      border-radius: 999px;
+      padding: 5px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      border-radius: 999px;
+      min-height: 44px;
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      font-size: 14px;
+    }
+    .tab[aria-selected="true"] {
+      background-color: var(--glass-hover);
+      border-color: var(--glass-border);
+      color: var(--text);
+      box-shadow: var(--highlight), 0 2px 8px rgba(15,35,28,.10);
+    }
+
+    .summary {
+      position: relative;
+      padding: 22px;
+      border-radius: 28px;
+      margin-bottom: 16px;
+      background:
+        linear-gradient(135deg, rgba(16,185,129,.10), transparent 65%),
+        var(--glass);
+    }
+    .summary-top { align-items: center; margin-bottom: 20px; }
+    .summary h2 { font-size: 18px; font-weight: 700; letter-spacing: -.025em; }
+    .percentage {
+      font-size: 52px;
+      font-weight: 780;
+      letter-spacing: -.06em;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar {
+      height: 12px;
+      background: var(--track);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.08);
+    }
+    .bar:has(.fill.flowing) {
+      box-shadow: 0 0 14px rgba(16,185,129,.30), 0 0 3px rgba(16,185,129,.20);
+    }
+    .bar .fill {
+      background: linear-gradient(90deg, #059669 0%, #10b981 25%, #6ee7b7 50%, #10b981 75%, #059669 100%);
+      background-size: 200% 100%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .route-origin {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 2px 16px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 550;
+      line-height: 1.3;
+    }
+    .route-origin svg { width: 14px; height: 14px; color: var(--accent); flex: none; }
+
+    .section + .section { margin-top: 24px; }
+    .section-head {
+      padding: 16px;
+      border-radius: 22px;
+      margin-bottom: 12px;
+    }
+    .avatar { width: 32px; height: 32px; border-radius: 11px; }
+    .section .bar { height: 7px; }
+    .stops { gap: 12px; padding: 4px; margin: -4px; }
+    .stop {
+      min-height: 100px;
+      padding: 16px;
+      gap: 14px;
+      border-radius: 23px;
+      align-items: center;
+    }
+    .stops li {
+      overflow: visible;
+      max-height: 240px;
+    }
+    .stops li.fading-out { overflow: hidden; max-height: 0; }
+    .check-wrap { width: 34px; height: 34px; }
+    .check {
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      border: 1.5px solid var(--check-border);
+      background-color: var(--glass);
+      box-shadow: var(--highlight), 0 2px 6px rgba(15,35,28,.06);
+    }
+    .check-wrap svg { inset: 5px; transition: opacity 180ms ease, transform 180ms ease; }
+    .check:checked {
+      background-color: var(--accent-fill);
+      border-color: var(--accent-fill);
+      box-shadow: 0 0 14px rgba(16,185,129,.35);
+    }
+    .address { font-size: 17px; font-weight: 680; letter-spacing: -.025em; }
+    .customer { font-size: 13px; margin-top: 4px; }
+    .plan { border-radius: 999px; padding: 4px 9px; margin-top: 10px; font-size: 11px; }
+    .stop-step {
+      flex: none;
+      align-self: flex-start;
+      min-width: 32px;
+      padding: 4px 7px;
+      border-radius: 10px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--soft);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+    .stop.done, .stop.done:hover {
+      background-color: var(--soft);
+      border-color: rgba(16,185,129,.35);
+    }
+    .stop.done .plan { background: var(--glass); }
+    .empty {
+      border-radius: 23px;
+      background: var(--glass);
+      border: 1px dashed var(--check-border);
+      padding: 32px 18px;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .all-done { border-radius: 23px; padding: 28px 16px; }
+    .actions { margin-top: 28px; }
+    .reset, .undo-btn { border-radius: 999px; min-height: 50px; }
+    .confirm { border-radius: 23px; padding: 18px; animation: fade-in 260ms ease backwards; }
+    .confirm .danger, .confirm .danger:hover {
+      color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+    .device-note { margin-top: 12px; }
+    footer { margin-top: auto; padding-top: 22px; }
+    main { padding-bottom: 32px; }
+
+    .payment-intro h1 { font-size: 42px; letter-spacing: -.05em; }
+    .payment-card, .payment-card img {
+      background: #ffffff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .payment-card {
+      color: #17231e;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,.9);
+      padding: 24px 16px 20px;
+      box-shadow: 0 16px 40px -16px rgba(0,0,0,.25);
+    }
+    .payment-back-bottom { border-radius: 999px; }
+
+    .view { position: relative; }
+    .view-enter { animation: view-in 360ms cubic-bezier(.22,1,.36,1) backwards; }
+    @keyframes view-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-ghost {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      animation: view-out 220ms ease forwards;
+    }
+    @keyframes view-out {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-5px); }
+    }
+    .panel-enter { animation: view-in 300ms cubic-bezier(.22,1,.36,1) backwards; }
+
+    @media (max-width: 360px) {
+      .start-intro h1 { font-size: 36px; }
+      .stop { padding: 13px 11px; gap: 10px; }
+      .address { font-size: 16px; }
+      .percentage { font-size: 44px; }
+      .summary { padding: 18px; }
+      .tab { font-size: 13px; gap: 4px; }
+    }
+    @media (min-width: 600px) {
+      .wrap { padding-top: calc(48px + env(safe-area-inset-top)); }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      :root { --glass: var(--surface); --glass-hover: var(--surface); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+      }
+      button, .stop, .check,
+      button:not(:disabled):active, .stop:active, .stop:active .check,
+      .check:not(:disabled):active,
+      .stops li.fading-out {
+        transform: none !important;
+      }
+      button:not(:disabled):hover, .stop:hover,
+      button:focus-visible, .stop:focus-within { transform: none !important; }
+      .wrap, .wrap.refresh-dim, .wrap.refresh-out {
+        transition: opacity 200ms ease !important;
+      }
+      .view-enter { animation: page-in 160ms ease backwards !important; }
+      .view-ghost { animation: ghost-fade 160ms ease forwards !important; }
+    }
+    @keyframes ghost-fade { from { opacity: 1; } to { opacity: 0; } }
+
+    .travel-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px 8px;
+      color: var(--muted);
+    }
+    .travel-line::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .travel-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 550;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .route-time {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stop-note {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(180, 140, 60, .10);
+      border: 1px solid rgba(160, 120, 50, .16);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .note-label {
+      flex: none;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 750;
+      color: var(--muted);
+    }
+    .stops li { max-height: none; }
+    .stops li.fading-out { max-height: 0; }
+    .paused-section { margin-top: 26px; }
+    .paused-section h4 {
+      margin: 0 0 10px 4px;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--muted);
+      letter-spacing: .01em;
+    }
+    .paused-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .paused-stop {
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px dashed var(--check-border);
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    .paused-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .paused-address { font-size: 15px; font-weight: 600; min-width: 0; }
+    .paused-pill {
+      flex: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--track);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .paused-reason { margin: 7px 0 0; font-size: 13px; white-space: pre-wrap; }
+
   </style>
 </head>
 <body>
@@ -552,13 +1066,17 @@
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    const APP_VERSION = "2026-12-28.1";
+    const APP_VERSION = "2026-12-28.3";
     // Primary data lives in stops.json. Keep this fallback in sync.
     // runner must be "dalton" or "luke".
+    // Optional fields: notes (string), routeOrder (number), minutesFromPrev (number),
+    // paused (boolean), pausedReason (string).
     let STOPS = [
-      { houseNumber: 2850, street: "Gainesway Court", customer: "Dalton Overholser", plan: "$25/mo · 6-mo prepay", runner: "luke" }
+      { houseNumber: 2850, street: "Gainesway Court", customer: "Dalton Overholser", plan: "$25/mo · 6-mo prepay", runner: "luke", notes: "" }
     ];
 
+    const HOME_BASE = { houseNumber: 2850, street: "Gainesway Court", neighborhood: "Creekstone Estates", city: "Cumming, GA" };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const RUNNERS = { dalton: "Dalton", luke: "Luke" };
     const VIEWS = ["all", "dalton", "luke"];
     const STORAGE_KEY = "neighborhood-trash-route-checks-v1";
@@ -602,13 +1120,106 @@
         : "This browser couldn't save your checks. They may be lost when you close this page.";
     }
 
+    function normalizeStreet(street) {
+      const abbreviations = {
+        ct: "court", crt: "court", st: "street", str: "street",
+        rd: "road", dr: "drive", ln: "lane", ave: "avenue", av: "avenue",
+        cir: "circle", pl: "place", blvd: "boulevard",
+        ter: "terrace", trl: "trail", pkwy: "parkway"
+      };
+      const words = String(street || "").toLowerCase().replace(/[.,]/g, " ").trim().split(/\s+/);
+      if (words.length > 1 && abbreviations[words[words.length - 1]]) {
+        words[words.length - 1] = abbreviations[words[words.length - 1]];
+      }
+      return words.join(" ");
+    }
+
+    function walkStreet(stops) {
+      const base = HOME_BASE.houseNumber;
+      const ordered = stops.slice().sort((a, b) => Number(a.houseNumber) - Number(b.houseNumber));
+      const atBase = ordered.filter(stop => Number(stop.houseNumber) === base);
+      const lower = ordered.filter(stop => Number(stop.houseNumber) < base).reverse();
+      const upper = ordered.filter(stop => Number(stop.houseNumber) > base);
+      const other = ordered.filter(stop => !Number.isFinite(Number(stop.houseNumber)));
+      if (!lower.length) return [...atBase, ...upper, ...other];
+      if (!upper.length) return [...atBase, ...lower, ...other];
+
+      // Start toward the nearest house and finish that side before crossing home base.
+      const lowerDistance = base - Number(lower[0].houseNumber);
+      const upperDistance = Number(upper[0].houseNumber) - base;
+      const sides = lowerDistance <= upperDistance
+        ? [...lower, ...upper]
+        : [...upper, ...lower];
+      return [...atBase, ...sides, ...other];
+    }
+
+    function orderRoute(stops) {
+      const groups = new Map();
+      stops.forEach(stop => {
+        const street = normalizeStreet(stop.street);
+        if (!groups.has(street)) groups.set(street, []);
+        groups.get(street).push(stop);
+      });
+      const home = normalizeStreet(HOME_BASE.street);
+      const streets = [...groups.keys()].sort((a, b) => {
+        if (a === b) return 0;
+        if (a === home) return -1;
+        if (b === home) return 1;
+        return a.localeCompare(b, "en", { sensitivity: "base" }) || a.localeCompare(b);
+      });
+      const fallback = streets.flatMap(street => walkStreet(groups.get(street)));
+      const hasOrder = stop => typeof stop.routeOrder === "number" && Number.isFinite(stop.routeOrder);
+      const explicit = fallback.filter(hasOrder).sort((a, b) => a.routeOrder - b.routeOrder);
+      return [...explicit, ...fallback.filter(stop => !hasOrder(stop))];
+    }
+
     function getStops(view) {
-      return STOPS
-        .filter(stop => view === "all" || stop.runner === view)
-        .sort((a, b) => Number(a.houseNumber) - Number(b.houseNumber));
+      return orderRoute(STOPS.filter(stop => view === "all" || stop.runner === view));
+    }
+
+    function activeStops(stops) {
+      return stops.filter(stop => stop.paused !== true);
+    }
+
+    function isHomeBase(stop) {
+      return Number(stop.houseNumber) === HOME_BASE.houseNumber &&
+        normalizeStreet(stop.street) === normalizeStreet(HOME_BASE.street);
+    }
+
+    function routeTravel(stops) {
+      const active = activeStops(stops);
+      return active.map((stop, index) => {
+        const previous = index === 0 ? HOME_BASE : active[index - 1];
+        const start = index === 0 && isHomeBase(stop);
+        let minutes;
+        if (typeof stop.minutesFromPrev === "number" &&
+            Number.isFinite(stop.minutesFromPrev) && stop.minutesFromPrev >= 0) {
+          minutes = stop.minutesFromPrev;
+        } else if (start) {
+          minutes = 0;
+        } else if (normalizeStreet(stop.street) === normalizeStreet(previous.street)) {
+          const delta = Math.abs(Number(stop.houseNumber) - Number(previous.houseNumber));
+          minutes = Number.isFinite(delta) ? Math.min(15, Math.max(1, Math.round(delta / 18))) : 3;
+        } else {
+          minutes = 3;
+        }
+        let label;
+        if (start && minutes === 0) label = "Start · Home base";
+        else if (index === 0) label = "~" + minutes + " min walk from home base";
+        else label = "~" + minutes + " min from prev stop";
+        return { minutes, label };
+      });
+    }
+
+    function totalTravel(view) {
+      const runners = view === "all" ? Object.keys(RUNNERS) : [view];
+      const total = runners.reduce((sum, runner) =>
+        sum + routeTravel(getStops(runner)).reduce((part, leg) => part + leg.minutes, 0), 0);
+      return Math.round(total * 10) / 10;
     }
 
     function getProgress(stops) {
+      stops = activeStops(stops);
       const total = stops.length;
       const checked = stops.filter(stop => completed.has(stopKey(stop))).length;
       const percentage = total === 0 ? 0 : Math.round((checked / total) * 100);
@@ -625,7 +1236,7 @@
     const lastPercentages = { all: 0, dalton: 0, luke: 0 };
 
     function animateNumber(node, from, to, duration = 750) {
-      if (!node || from === to) {
+      if (!node || from === to || reducedMotion.matches) {
         if (node) node.textContent = to + "%";
         return;
       }
@@ -705,7 +1316,7 @@
       return doneBox;
     }
 
-    function stopRow(stop) {
+    function stopRow(stop, stepNumber, travel) {
       const key = stopKey(stop);
       const done = completed.has(key);
       const item = el("li");
@@ -729,6 +1340,11 @@
       details.append(el("span", "address", stop.houseNumber + " " + stop.street));
       if (stop.customer) details.append(el("span", "customer", stop.customer));
       if (stop.plan) details.append(el("span", "plan", stop.plan));
+      if (typeof stop.notes === "string" && stop.notes.trim()) {
+        const note = el("span", "stop-note");
+        note.append(el("span", "note-label", "Note"), el("span", "", stop.notes.trim()));
+        details.append(note);
+      }
 
       checkbox.addEventListener("change", () => {
         if (!checkbox.checked) return;
@@ -744,50 +1360,91 @@
 
         // Briefly show checkmark, then smoothly fade out and collapse
         setTimeout(() => {
+          item.style.maxHeight = item.getBoundingClientRect().height + "px";
+          void item.offsetHeight;
           item.classList.add("fading-out");
+          item.style.maxHeight = "0px";
           setTimeout(() => {
             const list = item.parentElement;
             item.remove();
             if (list && list.children.length === 0) {
               const runner = list.dataset.runner;
-              const total = getStops(runner || currentView).length;
+              const total = activeStops(getStops(runner || currentView)).length;
               list.replaceWith(allDoneCard(total));
             }
           }, 420);
         }, 120);
       });
 
-      label.append(checkWrap, details);
+      const step = el("span", "stop-step", "#" + stepNumber);
+      step.setAttribute("aria-hidden", "true");
+      label.append(checkWrap, details, step);
+      if (travel) {
+        const line = el("div", "travel-line");
+        line.append(el("span", "travel-chip", travel.label));
+        item.append(line);
+      }
       item.append(label);
       return item;
     }
 
-    function stopList(stops, runner) {
+    function stopList(allStops, runner) {
+      const stops = activeStops(allStops);
+      const paused = allStops.filter(stop => stop.paused === true);
+      let content;
       if (stops.length === 0) {
-        const empty = el("div", "empty");
-        empty.append(el("strong", "", "No stops assigned yet"));
-        return empty;
+        content = el("div", "empty");
+        content.append(el("strong", "", paused.length ? "No active stops this week" : "No stops assigned yet"));
+      } else {
+        const remaining = stops.filter(stop => !completed.has(stopKey(stop)));
+        if (remaining.length === 0) {
+          content = allDoneCard(stops.length);
+        } else {
+          content = el("ul", "stops");
+          if (runner) content.dataset.runner = runner;
+          const travel = routeTravel(stops);
+          remaining.forEach(stop => {
+            const index = stops.indexOf(stop);
+            content.append(stopRow(stop, index + 1, travel[index]));
+          });
+        }
       }
-      const remaining = stops.filter(stop => !completed.has(stopKey(stop)));
-      if (remaining.length === 0) {
-        return allDoneCard(stops.length);
-      }
-      const list = el("ul", "stops");
-      if (runner) list.dataset.runner = runner;
-      remaining.forEach(stop => list.append(stopRow(stop)));
-      return list;
+      if (!paused.length) return content;
+
+      const group = el("div", "runner-stops");
+      group.append(content);
+      const section = el("section", "paused-section");
+      section.append(el("h4", "", "Paused this week"));
+      const list = el("ul", "paused-list");
+      paused.forEach(stop => {
+        const item = el("li", "paused-stop");
+        const top = el("div", "paused-top");
+        top.append(
+          el("span", "paused-address", stop.houseNumber + " " + stop.street),
+          el("span", "paused-pill", "Paused")
+        );
+        item.append(top);
+        if (stop.customer) item.append(el("span", "customer", stop.customer));
+        if (typeof stop.pausedReason === "string" && stop.pausedReason.trim()) {
+          item.append(el("p", "paused-reason", stop.pausedReason.trim()));
+        }
+        list.append(item);
+      });
+      section.append(list);
+      group.append(section);
+      return group;
     }
 
     function render(animateFromLast = false) {
       VIEWS.forEach(view => {
-        const n = getStops(view).length;
+        const n = activeStops(getStops(view)).length;
         document.getElementById("role-count-" + view).textContent =
           n + (n === 1 ? " stop" : " stops") + (view === "all" ? " this week" : "");
         const tab = document.getElementById("tab-" + view);
         const selected = view === currentView;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        document.getElementById("count-" + view).textContent = String(getStops(view).length);
+        document.getElementById("count-" + view).textContent = String(n);
       });
       if (currentRole === "all") {
         panel.setAttribute("role", "tabpanel");
@@ -816,7 +1473,17 @@
       mainPct.dataset.percentView = currentView;
       top.append(info, mainPct);
       summary.append(top, progressBar(currentView, progress, prevMain));
+      const travelMinutes = totalTravel(currentView);
+      if (travelMinutes > 0) {
+        summary.append(el("p", "route-time", "Estimated travel · ~" + travelMinutes + " min" +
+          (currentView === "all" ? " across both routes" : "")));
+      }
       panel.append(summary);
+      const routeOrigin = el("div", "route-origin");
+      routeOrigin.title = "Creekstone Estates, Cumming, GA";
+      routeOrigin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+      routeOrigin.append(el("span", "", "Route from 2850 Gainesway Ct"));
+      panel.append(routeOrigin);
       if (animateFromLast && prevMain !== progress.percentage) {
         animateNumber(mainPct, prevMain, progress.percentage);
       }
@@ -839,6 +1506,10 @@
           rPct.dataset.percentView = runner;
           meta.append(rCount, rPct);
           head.append(title, meta, progressBar(runner, runnerProgress, prevRunner));
+          const runnerMinutes = totalTravel(runner);
+          if (runnerMinutes > 0) {
+            head.append(el("p", "route-time", "Estimated travel · ~" + runnerMinutes + " min"));
+          }
           section.append(head, stopList(runnerStops, runner));
           panel.append(section);
           if (animateFromLast && prevRunner !== runnerProgress.percentage) {
@@ -857,8 +1528,7 @@
 
     function undoableKeys() {
       const ordered = [...completed];
-      if (currentView === "all") return ordered;
-      const visible = new Set(getStops(currentView).map(stopKey));
+      const visible = new Set(activeStops(getStops(currentView)).map(stopKey));
       return ordered.filter(key => visible.has(key));
     }
 
@@ -871,6 +1541,9 @@
       if (currentRole !== "all" && currentRole !== view) return;
       currentView = view;
       render();
+      panel.classList.remove("panel-enter");
+      void panel.offsetWidth;
+      panel.classList.add("panel-enter");
       if (focus) document.getElementById("tab-" + view).focus();
     }
 
@@ -956,6 +1629,50 @@
     let refreshing = false;
     let updatedTimer = null;
 
+    let ghostTimer = null;
+    function clearGhost() {
+      clearTimeout(ghostTimer);
+      document.querySelectorAll(".view-ghost").forEach(node => node.remove());
+    }
+
+    // Capture the outgoing view before its contents change, then cross-fade.
+    function navigate(action) {
+      clearGhost();
+      const previous = [startView, workspace, paymentView].find(node => !node.hidden);
+      let ghost = null;
+      if (previous) {
+        const rect = previous.getBoundingClientRect();
+        ghost = previous.cloneNode(true);
+        const originals = [previous, ...previous.querySelectorAll("*")];
+        const copies = [ghost, ...ghost.querySelectorAll("*")];
+        copies.forEach((node, index) => {
+          node.removeAttribute("id");
+          node.removeAttribute("aria-labelledby");
+          node.removeAttribute("aria-controls");
+          node.removeAttribute("for");
+          if (node instanceof HTMLInputElement) node.checked = originals[index].checked;
+        });
+        ghost.classList.remove("view-enter");
+        ghost.classList.add("view-ghost");
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.inert = true;
+        Object.assign(ghost.style, {
+          top: rect.top + "px",
+          left: rect.left + "px",
+          width: rect.width + "px",
+          height: rect.height + "px"
+        });
+      }
+      action();
+      if (ghost) {
+        document.body.append(ghost);
+        ghostTimer = setTimeout(clearGhost, 240);
+      }
+    }
+
+    // Enable active press feedback on iOS touch devices.
+    document.addEventListener("touchstart", () => {}, { passive: true });
+
     function showView(view, focusId) {
       [startView, workspace, paymentView].forEach(node => {
         node.hidden = node !== view;
@@ -983,10 +1700,10 @@
     }
 
     document.querySelectorAll("[data-role]").forEach(button => {
-      button.addEventListener("click", () => openRole(button.dataset.role));
+      button.addEventListener("click", () => navigate(() => openRole(button.dataset.role)));
     });
 
-    document.getElementById("switch-btn").addEventListener("click", () => {
+    document.getElementById("switch-btn").addEventListener("click", () => navigate(() => {
       const previous = currentRole;
       currentRole = null;
       closeConfirm();
@@ -996,19 +1713,19 @@
         const button = document.querySelector('[data-role="' + previous + '"]');
         if (button) button.focus({ preventScroll: true });
       }
-    });
+    }));
 
-    document.getElementById("show-customer").addEventListener("click", () => {
+    document.getElementById("show-customer").addEventListener("click", () => navigate(() => {
       routeScroll = window.scrollY;
       showView(paymentView, "payment-title");
-    });
+    }));
 
     function backToRoute() {
       showView(workspace, "show-customer");
       window.scrollTo(0, routeScroll);
     }
-    document.getElementById("back-route").addEventListener("click", backToRoute);
-    document.getElementById("back-route-bottom").addEventListener("click", backToRoute);
+    document.getElementById("back-route").addEventListener("click", () => navigate(backToRoute));
+    document.getElementById("back-route-bottom").addEventListener("click", () => navigate(backToRoute));
 
     async function fetchFresh(path, timestamp) {
       const controller = new AbortController();
