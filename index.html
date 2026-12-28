@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Neighborhood trash can route tracker">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101714" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Trash Route">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Trash Route</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --text: #17231e;
+      --muted: #5d6b64;
+      --line: #e3e8e4;
+      --accent: #087f5b;
+      --accent-fill: #059669;
+      --soft: #e8f4ed;
+      --track: #e8ede9;
+      --segment: #e9ede9;
+      --check-border: #aab7af;
+      --danger: #b42318;
+      --danger-soft: #fff1ef;
+      --shadow: 0 1px 2px rgba(16, 35, 26, .04), 0 4px 16px rgba(16, 35, 26, .03);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #101714;
+        --surface: #19231e;
+        --text: #eef4f0;
+        --muted: #a5b4ab;
+        --line: #2c3a32;
+        --accent: #5ee0ad;
+        --accent-fill: #10a875;
+        --soft: #1d3b2e;
+        --track: #2d3c33;
+        --segment: #1b2721;
+        --check-border: #6d8075;
+        --danger: #ff9d94;
+        --danger-soft: #3b211f;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(28px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+    }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+    .logo { width: 48px; height: 48px; border-radius: 14px; flex: none; }
+    h1 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.035em; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--segment);
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      min-height: 48px;
+      border: 0;
+      background: transparent;
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .10);
+    }
+    .count { font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+    main { flex: 1; }
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 30px;
+    }
+    .summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .summary h2 { margin: 0 0 5px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+    .progress-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .percentage { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.045em; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar { height: 10px; background: var(--track); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0; background: var(--accent-fill); border-radius: inherit; transition: width .2s ease; }
+    .section + .section { margin-top: 30px; }
+    .section-head { padding: 0 2px; margin-bottom: 12px; }
+    .section-title { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--soft); color: var(--accent);
+      font-size: 13px; font-weight: 700;
+    }
+    h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 650; }
+    .section-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13px; }
+    .section-meta .percent-small { color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .section .bar { height: 6px; }
+    .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .stop {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 96px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .stop:active { background: var(--soft); }
+    .check-wrap { position: relative; flex: none; width: 32px; height: 32px; }
+    .check {
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      width: 32px; height: 32px;
+      margin: 0;
+      border: 2px solid var(--check-border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .check:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
+    .check-wrap svg {
+      position: absolute; inset: 4px; width: 24px; height: 24px;
+      pointer-events: none; opacity: 0;
+      fill: none; stroke: #fff; stroke-width: 2.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .check:checked + svg { opacity: 1; }
+    .details { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .address { display: block; font-size: 18px; font-weight: 650; letter-spacing: -.015em; }
+    .customer { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; }
+    .plan {
+      display: inline-block; margin-top: 9px;
+      padding: 3px 8px; border-radius: 7px;
+      background: var(--soft); color: var(--accent);
+      font-size: 12px; font-weight: 600;
+    }
+    .stop.done { background: var(--soft); border-color: transparent; }
+    .stop.done .address { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--muted); }
+    .stop.done .plan { background: var(--surface); }
+    .empty {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--check-border);
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .empty strong { display: block; color: var(--text); font-weight: 600; }
+    .actions { margin-top: 32px; }
+    .reset {
+      width: 100%; min-height: 48px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .reset:disabled { opacity: .5; cursor: default; }
+    .confirm {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .confirm p { margin: 0 0 14px; font-size: 15px; }
+    .confirm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .confirm .danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+    [hidden] { display: none !important; }
+    .device-note { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+    footer {
+      margin-top: 32px; padding-top: 20px;
+      border-top: 1px solid var(--line);
+      text-align: center; color: var(--muted); font-size: 13px;
+    }
+    footer p { margin: 0; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 360px) {
+      .wrap { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
+      .stop { padding: 14px; gap: 12px; }
+      .address { font-size: 16px; }
+      .summary { padding: 18px; }
+    }
+    @media (min-width: 600px) { .wrap { padding-top: calc(48px + env(safe-area-inset-top)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img class="logo" src="./apple-touch-icon.png" width="48" height="48" alt="">
+      <div>
+        <h1>Trash Route</h1>
+        <p class="subtitle">Neighborhood trash can service</p>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Route views">
+      <button class="tab" role="tab" id="tab-all" data-view="all" aria-controls="panel" aria-selected="true" tabindex="0">All <span class="count" id="count-all"></span></button>
+      <button class="tab" role="tab" id="tab-dalton" data-view="dalton" aria-controls="panel" aria-selected="false" tabindex="-1">Dalton <span class="count" id="count-dalton"></span></button>
+      <button class="tab" role="tab" id="tab-luke" data-view="luke" aria-controls="panel" aria-selected="false" tabindex="-1">Luke <span class="count" id="count-luke"></span></button>
+    </nav>
+
+    <main>
+      <div id="panel" role="tabpanel" aria-labelledby="tab-all"></div>
+      <div class="actions">
+        <button type="button" class="reset" id="reset">Reset checks</button>
+        <div class="confirm" id="confirm" hidden>
+          <p>Clear all checkmarks for Dalton and Luke to start a new week?</p>
+          <div class="confirm-buttons">
+            <button type="button" class="reset" id="cancel">Cancel</button>
+            <button type="button" class="reset danger" id="confirm-reset">Clear all checks</button>
+          </div>
+        </div>
+        <p class="device-note" id="storage-note">Checks are saved on this device only.</p>
+      </div>
+    </main>
+
+    <footer>
+      <p>Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+    </footer>
+  </div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+  <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
+
+  <script>
+    // Add stops here. runner must be "dalton" or "luke".
+    const STOPS = [
+      { houseNumber: 2850, street: "Gainesway Court", customer: "Dalton Overholser", plan: "$25/mo · 6-mo prepay", runner: "dalton" }
+    ];
+
+    const RUNNERS = { dalton: "Dalton", luke: "Luke" };
+    const VIEWS = ["all", "dalton", "luke"];
+    const STORAGE_KEY = "neighborhood-trash-route-checks-v1";
+    const panel = document.getElementById("panel");
+    const resetButton = document.getElementById("reset");
+    const confirmBox = document.getElementById("confirm");
+    const announcer = document.getElementById("announcer");
+    let currentView = "all";
+    let completed = new Set();
+    let storageAvailable = true;
+
+    function stopKey(stop) {
+      return JSON.stringify([stop.runner, String(stop.houseNumber), stop.street]);
+    }
+
+    function loadChecks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        completed = new Set(Array.isArray(saved) ? saved.filter(item => typeof item === "string") : []);
+      } catch (error) {
+        storageAvailable = false;
+      }
+    }
+
+    function saveChecks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+        storageAvailable = true;
+      } catch (error) {
+        storageAvailable = false;
+      }
+      updateStorageNote();
+    }
+
+    function updateStorageNote() {
+      document.getElementById("storage-note").textContent = storageAvailable
+        ? "Checks are saved on this device only."
+        : "This browser couldn't save your checks. They may be lost when you close this page.";
+    }
+
+    function getStops(view) {
+      return STOPS
+        .filter(stop => view === "all" || stop.runner === view)
+        .sort((a, b) => Number(a.houseNumber) - Number(b.houseNumber));
+    }
+
+    function getProgress(stops) {
+      const total = stops.length;
+      const checked = stops.filter(stop => completed.has(stopKey(stop))).length;
+      const percentage = total === 0 ? 0 : Math.round((checked / total) * 100);
+      return { total, checked, percentage };
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function progressBar(view, progress) {
+      const bar = el("div", "bar");
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-label", (view === "all" ? "All stops" : RUNNERS[view]) + " progress");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      bar.setAttribute("aria-valuenow", String(progress.percentage));
+      bar.setAttribute("aria-valuetext", progress.percentage + "%, " + progress.checked + " of " + progress.total + " stops done");
+      const fill = el("div", "fill");
+      fill.style.width = progress.percentage + "%";
+      bar.append(fill);
+      return bar;
+    }
+
+    function countText(progress) {
+      return progress.total === 0
+        ? "0 of 0 stops"
+        : progress.checked + " / " + progress.total + " done";
+    }
+
+    function stopRow(stop) {
+      const key = stopKey(stop);
+      const done = completed.has(key);
+      const item = el("li");
+      const label = el("label", "stop" + (done ? " done" : ""));
+      const checkWrap = el("span", "check-wrap");
+      const checkbox = el("input", "check");
+      checkbox.type = "checkbox";
+      checkbox.checked = done;
+      checkbox.dataset.stop = key;
+      checkbox.setAttribute("aria-label", "Mark " + stop.houseNumber + " " + stop.street + " as done");
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5");
+      svg.append(path);
+      checkWrap.append(checkbox, svg);
+
+      const details = el("span", "details");
+      details.append(el("span", "address", stop.houseNumber + " " + stop.street));
+      if (stop.customer) details.append(el("span", "customer", stop.customer));
+      if (stop.plan) details.append(el("span", "plan", stop.plan));
+
+      checkbox.addEventListener("change", () => {
+        if (storageAvailable) loadChecks();
+        if (checkbox.checked) completed.add(key);
+        else completed.delete(key);
+        saveChecks();
+        render();
+        const replacement = [...panel.querySelectorAll("input[type=checkbox]")]
+          .find(input => input.dataset.stop === key);
+        if (replacement) replacement.focus({ preventScroll: true });
+        const progress = getProgress(getStops(currentView));
+        announcer.textContent = stop.houseNumber + " " + stop.street + (checkbox.checked ? " completed. " : " marked not done. ") + progress.percentage + "% complete.";
+      });
+
+      label.append(checkWrap, details);
+      item.append(label);
+      return item;
+    }
+
+    function stopList(stops) {
+      if (stops.length === 0) {
+        const empty = el("div", "empty");
+        empty.append(el("strong", "", "No stops assigned yet"));
+        return empty;
+      }
+      const list = el("ul", "stops");
+      stops.forEach(stop => list.append(stopRow(stop)));
+      return list;
+    }
+
+    function render() {
+      VIEWS.forEach(view => {
+        const tab = document.getElementById("tab-" + view);
+        const selected = view === currentView;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById("count-" + view).textContent = String(getStops(view).length);
+      });
+      panel.setAttribute("aria-labelledby", "tab-" + currentView);
+      panel.replaceChildren();
+
+      const stops = getStops(currentView);
+      const progress = getProgress(stops);
+      const summary = el("section", "summary");
+      summary.setAttribute("aria-label", currentView === "all" ? "All progress" : RUNNERS[currentView] + " progress");
+      const top = el("div", "summary-top");
+      const info = el("div");
+      info.append(
+        el("h2", "", currentView === "all" ? "All stops" : RUNNERS[currentView] + "'s route"),
+        el("div", "progress-count", countText(progress))
+      );
+      top.append(info, el("div", "percentage", progress.percentage + "%"));
+      summary.append(top, progressBar(currentView, progress));
+      panel.append(summary);
+
+      if (currentView === "all") {
+        Object.keys(RUNNERS).forEach(runner => {
+          const runnerStops = getStops(runner);
+          const runnerProgress = getProgress(runnerStops);
+          const section = el("section", "section");
+          const head = el("div", "section-head");
+          const title = el("div", "section-title");
+          const avatar = el("span", "avatar", RUNNERS[runner][0]);
+          avatar.setAttribute("aria-hidden", "true");
+          title.append(avatar, el("h3", "", RUNNERS[runner]));
+          const meta = el("div", "section-meta");
+          meta.append(
+            el("span", "progress-count", countText(runnerProgress)),
+            el("span", "percent-small", runnerProgress.percentage + "%")
+          );
+          head.append(title, meta, progressBar(runner, runnerProgress));
+          section.append(head, stopList(runnerStops));
+          panel.append(section);
+        });
+      } else {
+        panel.append(stopList(stops));
+      }
+
+      resetButton.disabled = completed.size === 0;
+    }
+
+    function selectView(view, focus = false) {
+      currentView = view;
+      render();
+      if (focus) document.getElementById("tab-" + view).focus();
+    }
+
+    VIEWS.forEach((view, index) => {
+      const tab = document.getElementById("tab-" + view);
+      tab.addEventListener("click", () => selectView(view));
+      tab.addEventListener("keydown", event => {
+        let next;
+        if (event.key === "ArrowRight") next = (index + 1) % VIEWS.length;
+        else if (event.key === "ArrowLeft") next = (index + VIEWS.length - 1) % VIEWS.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = VIEWS.length - 1;
+        else return;
+        event.preventDefault();
+        selectView(VIEWS[next], true);
+      });
+    });
+
+    function closeConfirm() {
+      confirmBox.hidden = true;
+      resetButton.hidden = false;
+    }
+
+    resetButton.addEventListener("click", () => {
+      resetButton.hidden = true;
+      confirmBox.hidden = false;
+      document.getElementById("cancel").focus();
+    });
+
+    document.getElementById("cancel").addEventListener("click", () => {
+      closeConfirm();
+      if (!resetButton.disabled) resetButton.focus();
+    });
+
+    document.getElementById("confirm-reset").addEventListener("click", () => {
+      completed.clear();
+      saveChecks();
+      closeConfirm();
+      render();
+      document.getElementById("tab-" + currentView).focus({ preventScroll: true });
+      announcer.textContent = "All checks cleared.";
+    });
+
+    function refreshSavedChecks() {
+      loadChecks();
+      updateStorageNote();
+      if (completed.size === 0) closeConfirm();
+      render();
+    }
+
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE_KEY || event.key === null) refreshSavedChecks();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) refreshSavedChecks();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && storageAvailable) refreshSavedChecks();
+    });
+
+    loadChecks();
+    updateStorageNote();
+    render();
+  </script>
+</body>
+</html>
