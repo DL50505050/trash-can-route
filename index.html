@@ -993,6 +993,60 @@
       .autosave-indicator.save-pulse { animation: none !important; }
     }
 
+
+    .run-controls { margin: 0 0 16px; }
+    .run-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--highlight), 0 0 0 1px var(--hairline), var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .run-toggle button {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .run-toggle button[aria-pressed="true"],
+    .run-toggle button[aria-pressed="true"]:hover {
+      background-color: rgba(4, 120, 87, .92);
+      border-color: rgba(255,255,255,.22);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 12px rgba(4,120,87,.22);
+    }
+    .run-description {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 3px 10px;
+      padding: 9px 8px 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .run-description strong { font-weight: 650; color: var(--text); }
+    .run-description span { color: var(--muted); }
+    .return-home {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body>
@@ -1041,6 +1095,17 @@
           <span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span>
         </div>
       </header>
+
+      <section class="run-controls" id="run-controls" aria-label="Weekly run">
+        <div class="run-toggle" role="group" aria-label="Choose route direction">
+          <button type="button" data-run-mode="curb" aria-pressed="true">Sun · Curb</button>
+          <button type="button" data-run-mode="return" aria-pressed="false">Mon · Return</button>
+        </div>
+        <div class="run-description">
+          <strong id="run-title">Sunday · Bins to Curb</strong>
+          <span id="run-hint">Starts at 2850 · Auto-resets Mon 4 AM</span>
+        </div>
+      </section>
 
       <button type="button" class="customer-btn" id="show-customer">
         <span class="customer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 21h.01M18 20h3v-3"/></svg></span>
@@ -1106,7 +1171,7 @@
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    const APP_VERSION = "2026-12-28.4";
+    const APP_VERSION = "2026-12-28.5";
     // Primary data lives in stops.json. Keep this fallback in sync.
     // runner must be "dalton" or "luke".
     // Optional fields: notes (string), routeOrder (number), minutesFromPrev (number),
@@ -1162,6 +1227,7 @@
       const checks = [...completed];
       return {
         schema: 2,
+        runId: currentRun.id,
         revision: saveRevision,
         savedAt: lastSavedAt,
         checks,
@@ -1174,20 +1240,8 @@
 
     function readLocal() {
       try {
-        let state = null;
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
-          if (validState(parsed)) state = parsed;
-        } catch (error) {}
-        if (state) return state;
-        const legacy = localStorage.getItem(STORAGE_KEY);
-        if (legacy !== null) {
-          const parsed = JSON.parse(legacy);
-          if (Array.isArray(parsed)) {
-            const checks = parsed.filter(item => typeof item === "string");
-            return { schema: 2, revision: 0, savedAt: 0, checks, undo: checks.slice(), role: null, view: "all", legacy: true };
-          }
-        }
+        const parsed = JSON.parse(localStorage.getItem(runStateKey()) || "null");
+        if (validState(parsed) && parsed.runId === currentRun.id) return parsed;
       } catch (error) {}
       return null;
     }
@@ -1220,14 +1274,48 @@
       return dbPromise;
     }
 
-    async function databaseState(writeState = null) {
-      const db = await openDatabase();
-      return new Promise((resolve, reject) => {
+    const easternFormat = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+
+    function scheduledRuns(now = new Date()) {
+      const parts = Object.fromEntries(easternFormat.formatToParts(now).map(part => [part.type, part.value]));
+      const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+      const weekday = date.getUTCDay();
+      const hour = Number(parts.hour) % 24;
+      const returning = (weekday === 1 && hour >= 4) || (weekday === 2 && hour < 4);
+      let offset;
+      if (weekday === 0) offset = 0;
+      else if (weekday === 1) offset = -1;
+      else if (weekday === 2 && hour < 4) offset = -2;
+      else offset = 7 - weekday;
+      date.setUTCDate(date.getUTCDate() + offset);
+      const sunday = date.toISOString().slice(0, 10);
+      date.setUTCDate(date.getUTCDate() + 1);
+      const monday = date.toISOString().slice(0, 10);
+      const curb = { id: sunday + ":curb", mode: "curb" };
+      const back = { id: monday + ":return", mode: "return" };
+      return { curb, return: back, active: returning ? back : curb };
+    }
+
+    let automaticRunId = scheduledRuns().active.id;
+    let currentRun = scheduledRuns().active;
+    let runGeneration = 0;
+    const runMemory = new Map();
+
+    function runStateKey(id = currentRun.id) {
+      return STATE_KEY + ":" + id;
+    }
+
+    function rawDatabaseState(dbKey, writeState = null) {
+      return openDatabase().then(db => new Promise((resolve, reject) => {
         let result = null;
         try {
           const tx = db.transaction("state", writeState ? "readwrite" : "readonly");
           const store = tx.objectStore("state");
-          const request = store.get("progress");
+          const request = store.get(dbKey);
           request.onsuccess = () => {
             try {
               const existing = validState(request.result) ? request.result : null;
@@ -1235,7 +1323,7 @@
               if (writeState && existing && writeState.initialDefault) {
                 result = existing;
               } else if (writeState && (!existing || writeState.revision >= existing.revision)) {
-                store.put(writeState, "progress");
+                store.put(writeState, dbKey);
                 result = writeState;
               }
             } catch (error) {
@@ -1249,7 +1337,85 @@
         } catch (error) {
           reject(error);
         }
-      });
+      }));
+    }
+
+    function databaseState(writeState = null) {
+      return rawDatabaseState("progress:" + (writeState && writeState.runId || currentRun.id), writeState);
+    }
+
+    const MIGRATION_KEY = "neighborhood-trash-route-migration-v3";
+
+    function newestState(a, b) {
+      if (!validState(a)) return validState(b) ? b : null;
+      if (!validState(b)) return a;
+      return b.revision >= a.revision ? b : a;
+    }
+
+    function readLegacyState() {
+      let state = null;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+        if (validState(parsed)) state = parsed;
+      } catch (error) {}
+      if (state) return state;
+      try {
+        const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(legacy)) {
+          const checks = legacy.filter(item => typeof item === "string");
+          return { schema: 2, revision: 0, savedAt: 0, checks, undo: checks.slice(), role: null, view: "all" };
+        }
+      } catch (error) {}
+      return null;
+    }
+
+    let migrationPromise = null;
+    function migrateLegacyProgress() {
+      if (migrationPromise) return migrationPromise;
+      migrationPromise = (async () => {
+        let marker = null;
+        try { marker = localStorage.getItem(MIGRATION_KEY); } catch (error) {}
+        let dbMarker = null;
+        try { dbMarker = await withTimeout(rawDatabaseState(MIGRATION_KEY)); } catch (error) {}
+        if (marker || dbMarker) {
+          const target = marker || dbMarker.migrationTarget;
+          try { localStorage.setItem(MIGRATION_KEY, target); } catch (error) {}
+          return;
+        }
+
+        let dbLegacy = null;
+        try { dbLegacy = await withTimeout(rawDatabaseState("progress")); } catch (error) {}
+        const legacy = newestState(readLegacyState(), dbLegacy);
+        const basis = legacy && legacy.savedAt ? new Date(legacy.savedAt) : new Date();
+        const target = scheduledRuns(basis).curb.id;
+        if (legacy) {
+          const migrated = {
+            ...legacy,
+            revision: Math.max(1, legacy.revision || Date.now()),
+            runId: target,
+            initialDefault: false
+          };
+          let existingLocal = null;
+          try {
+            const parsed = JSON.parse(localStorage.getItem(runStateKey(target)) || "null");
+            if (validState(parsed)) existingLocal = parsed;
+          } catch (error) {}
+          let existingDb = null;
+          try { existingDb = await withTimeout(rawDatabaseState("progress:" + target)); } catch (error) {}
+          if (!existingLocal && !existingDb) {
+            try { localStorage.setItem(runStateKey(target), JSON.stringify(migrated)); } catch (error) {}
+            runMemory.set(target, migrated);
+            try { await withTimeout(rawDatabaseState("progress:" + target, migrated)); } catch (error) {}
+          }
+        }
+        try { localStorage.setItem(MIGRATION_KEY, target); } catch (error) {}
+        try {
+          await withTimeout(rawDatabaseState(MIGRATION_KEY, {
+            schema: 2, revision: Date.now(), checks: [], migrationTarget: target
+          }));
+        } catch (error) {}
+      })();
+      return migrationPromise;
     }
 
     function withTimeout(promise, ms = 1500) {
@@ -1261,6 +1427,7 @@
 
     function applyState(state) {
       if (!validState(state)) return false;
+      if (state.runId && state.runId !== currentRun.id) return false;
       if (state.revision < saveRevision) return false;
       const before = JSON.stringify([...completed]);
       if (state.revision === saveRevision && saveRevision !== 0) {
@@ -1317,20 +1484,20 @@
     function persistSnapshot(changed = false) {
       if (!storageReady && !changed) return Promise.resolve();
       const state = snapshot();
+      runMemory.set(currentRun.id, state);
+      const generation = runGeneration;
       const sequence = ++saveSequence;
       let wroteLocal = false;
       try {
         // Write the versioned snapshot first so recovery always knows which copy is newest.
-        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        localStorage.setItem(runStateKey(state.runId), JSON.stringify(state));
         wroteLocal = true;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checks));
-        } catch (error) {}
       } catch (error) {}
       localSaved = wroteLocal;
       updateStorageNote();
 
       const dbWrite = databaseState(state).then(stored => {
+        if (generation !== runGeneration) return;
         dbSaved = true;
         if (stored && (stored.revision > saveRevision ||
             (state.initialDefault && initialDefault && stored.revision !== saveRevision))) {
@@ -1344,6 +1511,7 @@
         }
         updateStorageNote();
       }).catch(() => {
+        if (generation !== runGeneration) return;
         if (sequence === saveSequence) dbSaved = false;
         updateStorageNote();
       });
@@ -1387,10 +1555,12 @@
     }
 
     async function reconcileSaved() {
+      const generation = runGeneration;
       const before = JSON.stringify([...completed]);
       loadChecks();
       try {
         const stored = await withTimeout(databaseState());
+        if (generation !== runGeneration) return false;
         if (stored) {
           knownRevision = Math.max(knownRevision, stored.revision);
           applyState(stored);
@@ -1401,7 +1571,10 @@
 
     async function backupSaved() {
       if (!storageReady) return;
+      checkSchedule();
+      const generation = runGeneration;
       const changed = await reconcileSaved();
+      if (generation !== runGeneration) return;
       if (changed) {
         if (completed.size === 0) closeConfirm();
         render(true);
@@ -1411,6 +1584,7 @@
 
     function backupImmediately() {
       if (!storageReady) return;
+      checkSchedule();
       const changed = (() => {
         const before = JSON.stringify([...completed]);
         loadChecks();
@@ -1474,7 +1648,13 @@
     }
 
     function getStops(view) {
-      return orderRoute(STOPS.filter(stop => view === "all" || stop.runner === view));
+      const outward = orderRoute(STOPS.filter(stop => view === "all" || stop.runner === view));
+      if (currentRun.mode !== "return") return outward;
+      const reversed = outward.slice().reverse();
+      return [
+        ...reversed.filter(stop => !isHomeBase(stop)),
+        ...reversed.filter(stop => isHomeBase(stop))
+      ];
     }
 
     function activeStops(stops) {
@@ -1490,11 +1670,15 @@
       const active = activeStops(stops);
       return active.map((stop, index) => {
         const previous = index === 0 ? HOME_BASE : active[index - 1];
+        const returning = currentRun.mode === "return";
+        if (returning && index === 0) {
+          return { minutes: 0, label: isHomeBase(stop) ? "Start · Home base" : "Start · Return route" };
+        }
         const start = index === 0 && isHomeBase(stop);
+        const explicit = returning ? previous.minutesFromPrev : stop.minutesFromPrev;
         let minutes;
-        if (typeof stop.minutesFromPrev === "number" &&
-            Number.isFinite(stop.minutesFromPrev) && stop.minutesFromPrev >= 0) {
-          minutes = stop.minutesFromPrev;
+        if (typeof explicit === "number" && Number.isFinite(explicit) && explicit >= 0) {
+          minutes = explicit;
         } else if (start) {
           minutes = 0;
         } else if (normalizeStreet(stop.street) === normalizeStreet(previous.street)) {
@@ -1504,17 +1688,29 @@
           minutes = 3;
         }
         let label;
-        if (start && minutes === 0) label = "Start · Home base";
+        if (returning && isHomeBase(stop)) label = "~" + minutes + " min from prev stop · End at home";
+        else if (start && minutes === 0) label = "Start · Home base";
         else if (index === 0) label = "~" + minutes + " min walk from home base";
         else label = "~" + minutes + " min from prev stop";
         return { minutes, label };
       });
     }
 
+    function finalReturnLeg(stops) {
+      const active = activeStops(stops);
+      if (currentRun.mode !== "return" || !active.length || isHomeBase(active[active.length - 1])) return null;
+      const last = active[active.length - 1];
+      if (normalizeStreet(last.street) !== normalizeStreet(HOME_BASE.street)) return 3;
+      const delta = Math.abs(Number(last.houseNumber) - HOME_BASE.houseNumber);
+      return Number.isFinite(delta) ? Math.min(15, Math.max(1, Math.round(delta / 18))) : 3;
+    }
+
     function totalTravel(view) {
       const runners = view === "all" ? Object.keys(RUNNERS) : [view];
-      const total = runners.reduce((sum, runner) =>
-        sum + routeTravel(getStops(runner)).reduce((part, leg) => part + leg.minutes, 0), 0);
+      const total = runners.reduce((sum, runner) => {
+        const stops = getStops(runner);
+        return sum + routeTravel(stops).reduce((part, leg) => part + leg.minutes, 0) + (finalReturnLeg(stops) || 0);
+      }, 0);
       return Math.round(total * 10) / 10;
     }
 
@@ -1646,8 +1842,15 @@
         details.append(note);
       }
 
+      const renderedRun = currentRun.id;
       checkbox.addEventListener("change", () => {
         if (!checkbox.checked) return;
+        checkSchedule();
+        if (renderedRun !== currentRun.id) {
+          checkbox.checked = false;
+          render();
+          return;
+        }
         checkbox.disabled = true;
         label.classList.add("done");
         loadChecks();
@@ -1689,6 +1892,15 @@
     }
 
     function stopList(allStops, runner) {
+      const content = activeAndPausedList(allStops, runner);
+      const finalLeg = finalReturnLeg(allStops);
+      if (finalLeg === null) return content;
+      const group = el("div", "return-route-group");
+      group.append(content, el("div", "return-home", "Finish at 2850 Gainesway Court · ~" + finalLeg + " min from last stop"));
+      return group;
+    }
+
+    function activeAndPausedList(allStops, runner) {
       const stops = activeStops(allStops);
       const paused = allStops.filter(stop => stop.paused === true);
       let content;
@@ -1782,8 +1994,11 @@
       const routeOrigin = el("div", "route-origin");
       routeOrigin.title = "Creekstone Estates, Cumming, GA";
       routeOrigin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
-      routeOrigin.append(el("span", "", "Route from 2850 Gainesway Ct"));
+      routeOrigin.append(el("span", "", currentRun.mode === "return"
+        ? "Return route to 2850 Gainesway Ct"
+        : "Route from 2850 Gainesway Ct"));
       panel.append(routeOrigin);
+      updateRunControls();
       if (animateFromLast && prevMain !== progress.percentage) {
         animateNumber(mainPct, prevMain, progress.percentage);
       }
@@ -1869,6 +2084,7 @@
     }
 
     undoButton.addEventListener("click", () => {
+      if (checkSchedule()) return;
       loadChecks();
       const ordered = undoableKeys();
       if (ordered.length === 0) return;
@@ -1893,6 +2109,7 @@
     });
 
     document.getElementById("confirm-reset").addEventListener("click", () => {
+      if (checkSchedule()) return;
       completed.clear();
       saveChecks();
       closeConfirm();
@@ -1902,6 +2119,7 @@
     });
 
     function refreshSavedChecks() {
+      checkSchedule();
       const before = JSON.stringify([...completed]);
       loadChecks();
       updateStorageNote();
@@ -1911,7 +2129,7 @@
     }
 
     window.addEventListener("storage", event => {
-      if (event.key === STORAGE_KEY || event.key === STATE_KEY || event.key === null) refreshSavedChecks();
+      if (event.key === runStateKey() || event.key === null) refreshSavedChecks();
     });
     if (saveChannel) {
       saveChannel.onmessage = () => { if (storageReady) backupSaved(); };
@@ -2067,6 +2285,7 @@
 
     async function refreshRoute() {
       if (refreshing) return;
+      checkSchedule();
       refreshing = true;
       backupImmediately();
       clearTimeout(updatedTimer);
@@ -2144,6 +2363,89 @@
 
     refreshButton.addEventListener("click", refreshRoute);
 
+    const runControls = document.getElementById("run-controls");
+
+    function updateRunControls() {
+      const returning = currentRun.mode === "return";
+      document.querySelectorAll("[data-run-mode]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.runMode === currentRun.mode));
+      });
+      document.getElementById("run-title").textContent = returning ? "Monday · Return Bins" : "Sunday · Bins to Curb";
+      const preview = currentRun.id !== automaticRunId;
+      document.getElementById("run-hint").textContent =
+        (returning ? "Ends at 2850 · Return route" : "Starts at 2850 · Auto-resets Mon 4 AM") +
+        (preview ? " · Preview" : "");
+    }
+
+    function rememberRun() {
+      if (saveRevision > 0) runMemory.set(currentRun.id, snapshot());
+    }
+
+    async function activateRun(target) {
+      if (target.id === currentRun.id) return;
+      rememberRun();
+      if (storageReady && saveRevision > 0) persistSnapshot(false);
+      closeConfirm();
+      currentRun = target;
+      runGeneration++;
+      const generation = runGeneration;
+      completed = new Set();
+      saveRevision = 0;
+      lastSavedAt = 0;
+      knownRevision = 0;
+      initialDefault = false;
+      localSaved = false;
+      dbSaved = false;
+      const cached = runMemory.get(target.id);
+      if (cached) applyState(cached);
+      loadChecks();
+      VIEWS.forEach(view => { lastPercentages[view] = 0; });
+      render();
+      panel.classList.remove("panel-enter");
+      void panel.offsetWidth;
+      panel.classList.add("panel-enter");
+
+      const main = document.querySelector("#workspace main");
+      main.inert = true;
+      try {
+        await reconcileSaved();
+      } finally {
+        if (generation === runGeneration) main.inert = false;
+      }
+      if (generation !== runGeneration) return;
+      if (saveRevision === 0) {
+        initialDefault = completed.size === 0 && !readLocal();
+        saveRevision = Date.now();
+        lastSavedAt = Date.now();
+      }
+      render();
+      if (storageReady) await persistSnapshot(false);
+      announcer.textContent = currentRun.mode === "return"
+        ? "Monday return route, ending at 2850 Gainesway Court."
+        : "Sunday curb route, starting at 2850 Gainesway Court.";
+    }
+
+    function checkSchedule() {
+      if (!storageReady) return false;
+      const schedule = scheduledRuns();
+      if (schedule.active.id === automaticRunId) return false;
+      automaticRunId = schedule.active.id;
+      if (currentRun.id !== schedule.active.id) {
+        activateRun(schedule.active);
+        return true;
+      }
+      updateRunControls();
+      return false;
+    }
+
+    document.querySelectorAll("[data-run-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        checkSchedule();
+        const schedule = scheduledRuns();
+        activateRun(schedule[button.dataset.runMode]);
+      });
+    });
+
     loadChecks();
     updateStorageNote();
     render();
@@ -2162,6 +2464,15 @@
     app.inert = true;
     (async () => {
       try {
+        await migrateLegacyProgress();
+        const initialSchedule = scheduledRuns();
+        automaticRunId = initialSchedule.active.id;
+        currentRun = initialSchedule.active;
+        completed = new Set();
+        saveRevision = 0;
+        const cached = runMemory.get(currentRun.id);
+        if (cached) applyState(cached);
+        loadChecks();
         await reconcileSaved();
       } finally {
         storageReady = true;
