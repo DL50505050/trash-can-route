@@ -4,19 +4,21 @@
   <meta charset="UTF-8">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Neighborhood trash can route tracker">
+  <meta name="description" content="Trash O' Bros · Neighborhood Trash Can Service route tracker">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101714" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071B38">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Trash Route">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trash O' Bros">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <title>Trash Route</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,500;1,700;1,900&display=swap">
+  <title>Trash O' Bros · Route Tracker</title>
   <style>
     :root {
       color-scheme: light;
@@ -1259,15 +1261,277 @@
       border: 1px dashed var(--check-border);
     }
     .billing-privacy { margin: 2px 4px 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* ===== Trash O' Bros brand theme (navy + lime) ===== */
+    :root, :root[data-theme] {
+      color-scheme: dark;
+      --bg: #071B38;
+      --surface: #0E2A52;
+      --glass: rgba(17, 42, 82, .78);
+      --glass-hover: rgba(27, 58, 106, .92);
+      --glass-border: rgba(178, 238, 56, .20);
+      --hairline: rgba(255, 255, 255, .08);
+      --text: #ffffff;
+      --muted: #A9BAD6;
+      --line: rgba(255, 255, 255, .12);
+      --accent: #B2EE38;
+      --accent-fill: #B2EE38;
+      --soft: rgba(178, 238, 56, .12);
+      --track: rgba(255, 255, 255, .10);
+      --segment: rgba(255, 255, 255, .05);
+      --check-border: #6E86AD;
+      --danger: #FF9D94;
+      --danger-soft: rgba(140, 40, 34, .45);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .30), 0 16px 36px -16px rgba(0, 0, 0, .70);
+      --shadow-lift: 0 2px 6px rgba(0, 0, 0, .35), 0 22px 44px -14px rgba(0, 0, 0, .75);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, .10);
+      --lime-glow: 0 0 0 1px rgba(178, 238, 56, .35), 0 10px 30px -10px rgba(178, 238, 56, .35);
+    }
+    @media (prefers-color-scheme: light), (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #071B38;
+        --surface: #0E2A52;
+        --glass: rgba(17, 42, 82, .78);
+        --glass-hover: rgba(27, 58, 106, .92);
+        --glass-border: rgba(178, 238, 56, .20);
+        --hairline: rgba(255, 255, 255, .08);
+        --text: #ffffff;
+        --muted: #A9BAD6;
+        --line: rgba(255, 255, 255, .12);
+        --accent: #B2EE38;
+        --accent-fill: #B2EE38;
+        --soft: rgba(178, 238, 56, .12);
+        --track: rgba(255, 255, 255, .10);
+        --segment: rgba(255, 255, 255, .05);
+        --check-border: #6E86AD;
+        --danger: #FF9D94;
+        --danger-soft: rgba(140, 40, 34, .45);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .30), 0 16px 36px -16px rgba(0, 0, 0, .70);
+        --shadow-lift: 0 2px 6px rgba(0, 0, 0, .35), 0 22px 44px -14px rgba(0, 0, 0, .75);
+        --highlight: inset 0 1px 0 rgba(255, 255, 255, .10);
+      }
+    }
+    html, body { background: #071B38; }
+    body, button, input { font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    body::before, :root body::before {
+      background:
+        radial-gradient(ellipse 80% 45% at 10% -5%, rgba(178, 238, 56, .16), transparent 65%),
+        radial-gradient(ellipse 70% 45% at 100% 10%, rgba(56, 120, 220, .28), transparent 70%),
+        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(178, 238, 56, .08), transparent 70%),
+        linear-gradient(180deg, #0A2347 0%, #071B38 45%, #05142B 100%) !important;
+    }
+    @media (prefers-color-scheme: dark) { body::before { background:
+        radial-gradient(ellipse 80% 45% at 10% -5%, rgba(178, 238, 56, .16), transparent 65%),
+        radial-gradient(ellipse 70% 45% at 100% 10%, rgba(56, 120, 220, .28), transparent 70%),
+        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(178, 238, 56, .08), transparent 70%),
+        linear-gradient(180deg, #0A2347 0%, #071B38 45%, #05142B 100%) !important; } }
+
+    /* Sporty italic headings */
+    h1, .start-intro h1, .summary h2, .section-title h3, .billing-head h2, .payment-intro h1,
+    .percentage, .brand-name, .plans-card h2, .payment-card h2, .role-copy strong, .run-description strong {
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+    h1 { text-transform: none; }
+    .brand-name {
+      margin: 14px 0 0;
+      font-size: 34px;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(178, 238, 56, .25);
+    }
+    .brand-name::first-letter { color: #fff; }
+    .brand-kicker {
+      margin: 0 0 4px;
+      font-size: 11px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .start-area, .footer-brand { margin: 6px 0 0; font-size: 12px; font-weight: 700; font-style: italic; color: var(--accent); letter-spacing: .04em; }
+    .start-footer { color: var(--muted); }
+
+    /* Logos */
+    .start-logo, .logo { border-radius: 0; box-shadow: none; height: auto; background: transparent; }
+    .start-logo { width: min(250px, 72vw); margin-bottom: 18px; filter: drop-shadow(0 10px 24px rgba(178, 238, 56, .18)); }
+    .logo { width: 104px; }
+    header { align-items: center; gap: 14px; }
+    header .brand-kicker { display: none; }
+    .payment-intro .brand-kicker { text-align: center; }
+    header h1 {
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 60%, #d8ff86 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    header .subtitle { font-weight: 500; }
+
+    /* Start screen */
+    .role-card { border-radius: 24px; border: 1px solid var(--glass-border); background: linear-gradient(145deg, rgba(22, 52, 98, .92), rgba(11, 32, 64, .92)); box-shadow: var(--highlight), var(--shadow); }
+    .role-card:hover { border-color: rgba(178, 238, 56, .45); }
+    .role-avatar { background: rgba(178, 238, 56, .14); color: var(--accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(178, 238, 56, .30); font-style: italic; font-weight: 900; }
+    .role-luke .role-avatar { background: rgba(96, 150, 255, .18); color: #B9D0FF; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(140, 180, 255, .35); }
+    .role-admin, .role-admin:hover {
+      background: linear-gradient(135deg, #C6FF4F 0%, #B2EE38 55%, #95D61E 100%);
+      border-color: rgba(255, 255, 255, .35);
+      color: #071B38;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 16px 36px -12px rgba(178, 238, 56, .45);
+    }
+    .role-admin .role-avatar { background: rgba(7, 27, 56, .14); color: #071B38; box-shadow: none; }
+    .role-admin .role-copy span, .role-admin .role-arrow { color: rgba(7, 27, 56, .75); }
+    .role-admin:active { background: #A3DE2C; }
+    @media (prefers-color-scheme: dark), (prefers-color-scheme: light) {
+      .role-luke .role-avatar { background: rgba(96, 150, 255, .18); color: #B9D0FF; }
+      .role-admin, .role-admin:hover { background: linear-gradient(135deg, #C6FF4F 0%, #B2EE38 55%, #95D61E 100%); border-color: rgba(255, 255, 255, .35); }
+    }
+
+    /* Toolbar buttons */
+    .switch-btn, .refresh-btn, .back-btn { border-radius: 999px; border-color: var(--glass-border); background: var(--glass); color: #fff; }
+    .refresh-btn svg, .switch-btn svg { color: var(--accent); }
+
+    /* Run controls */
+    .run-toggle button[aria-pressed="true"], .run-toggle button[aria-pressed="true"]:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #071B38;
+      box-shadow: 0 4px 14px rgba(178, 238, 56, .30);
+    }
+
+    /* Show Customer */
+    .customer-btn, .customer-btn:hover {
+      background: linear-gradient(135deg, #C6FF4F 0%, #B2EE38 55%, #98DA20 100%);
+      border: 1px solid rgba(255,255,255,.35);
+      color: #071B38;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 12px 30px -10px rgba(178, 238, 56, .50);
+    }
+    .customer-icon { background: rgba(7, 27, 56, .12); color: #071B38; }
+    .customer-copy strong { font-style: italic; font-weight: 900; }
+    .customer-copy span { color: rgba(7, 27, 56, .78); font-weight: 500; }
+    .customer-btn > svg { color: #071B38; }
+
+    /* Tabs */
+    .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #071B38; box-shadow: 0 4px 14px rgba(178, 238, 56, .28); }
+    .tab[aria-selected="true"] .count { color: rgba(7, 27, 56, .7); }
+    .admin-mode-btn[aria-selected="true"] { color: #071B38; }
+
+    /* Summary + progress */
+    .summary {
+      background: linear-gradient(140deg, rgba(178, 238, 56, .12), transparent 60%), linear-gradient(160deg, rgba(20, 50, 96, .95), rgba(9, 28, 58, .95));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--highlight), var(--shadow);
+    }
+    .percentage { color: var(--accent); text-shadow: 0 0 22px rgba(178, 238, 56, .35); }
+    .bar { background: rgba(255, 255, 255, .10); box-shadow: inset 0 1px 3px rgba(0,0,0,.35); }
+    .bar:has(.fill.flowing) { box-shadow: 0 0 16px rgba(178, 238, 56, .35), 0 0 3px rgba(178, 238, 56, .25); }
+    .bar .fill {
+      background: linear-gradient(90deg, #8FD41C 0%, #B2EE38 25%, #E2FF9A 50%, #B2EE38 75%, #8FD41C 100%) !important;
+      background-size: 200% 100% !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 12px rgba(178, 238, 56, .45);
+    }
+    .route-origin { border-color: var(--glass-border); }
+
+    /* Stops + checkboxes */
+    .stop { border-radius: 20px; border-color: rgba(255, 255, 255, .10); background: linear-gradient(160deg, rgba(20, 48, 92, .92), rgba(11, 32, 64, .92)); box-shadow: var(--highlight), var(--shadow); }
+    .stop:active { background: rgba(27, 58, 106, .95); }
+    .check { border-radius: 11px; border-color: #6E86AD; background: rgba(7, 27, 56, .65); }
+    .check:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px rgba(178, 238, 56, .45); }
+    .check-wrap svg { stroke: #071B38; stroke-width: 3.2; }
+    .stop.done { background: rgba(178, 238, 56, .08); border-color: rgba(178, 238, 56, .18); }
+    .stop.done .plan { background: rgba(7, 27, 56, .5); }
+    .plan { border-radius: 999px; background: rgba(178, 238, 56, .14); color: var(--accent); font-weight: 700; }
+    .section-progress .fill, .mini-bar .fill { background: var(--accent); }
+    .stop-note { background: rgba(255, 196, 64, .10); border-color: rgba(255, 196, 64, .24); }
+    .paused-stop { background: var(--glass); border-color: var(--glass-border); }
+    @keyframes save-pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(178,238,56,0); }
+      35% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(178,238,56,.22); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(178,238,56,0); }
+    }
+    .autosave-dot { background: var(--accent); box-shadow: 0 0 8px rgba(178, 238, 56, .6); }
+
+    /* Actions */
+    .undo-btn, .reset { border-radius: 999px; }
+    .confirm { background: var(--glass); }
+
+    /* Payment + plans */
+    .plans-card {
+      margin: 0 0 18px;
+      padding: 20px 18px 16px;
+      border-radius: 26px;
+      border: 1px solid rgba(178, 238, 56, .28);
+      background: linear-gradient(150deg, rgba(22, 52, 98, .95), rgba(8, 26, 54, .95));
+      box-shadow: var(--highlight), var(--shadow), 0 0 40px -20px rgba(178, 238, 56, .45);
+      text-align: center;
+    }
+    .plans-card h2 { margin: 0 0 14px; font-size: 24px; color: #fff; }
+    .plans-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .plan-option {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+      min-height: 86px;
+      padding: 14px 4px 10px;
+      border-radius: 18px;
+      background: rgba(7, 27, 56, .6);
+      border: 1px solid rgba(255, 255, 255, .10);
+    }
+    .plan-option.plan-discount { border-color: rgba(178, 238, 56, .40); background: rgba(178, 238, 56, .08); }
+    .plan-price { font-size: 28px; font-weight: 900; font-style: italic; color: var(--accent); line-height: 1; letter-spacing: -.03em; }
+    .plan-term { font-size: 12px; font-weight: 700; color: #fff; }
+    .plan-tag {
+      position: absolute; top: -8px;
+      padding: 1px 7px; border-radius: 999px;
+      background: var(--accent); color: #071B38;
+      font-size: 9px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .plans-offer {
+      display: inline-block;
+      margin: 16px 0 0; padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--accent); color: #071B38;
+      font-size: 13px; font-weight: 900; font-style: italic;
+    }
+    .plans-referral { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #fff; }
+    .plans-schedule { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .plans-schedule li { display: flex; flex-direction: column; gap: 2px; }
+    .plans-schedule strong { font-size: 13px; font-weight: 900; font-style: italic; color: var(--accent); }
+    .plans-schedule span { font-size: 12px; color: var(--muted); }
+    .plans-foot { margin: 12px 0 0; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+    .payment-card { background: #fff; }
+    .payment-venmo h2 { color: #111; }
+
+    /* Billing */
+    .billing-stat, .billing-card, .billing-filter { border-color: var(--glass-border); }
+    .billing-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #071B38; }
+    .billing-filter[aria-pressed="true"] .count { color: rgba(7, 27, 56, .7); }
+    .billing-plan { background: rgba(178, 238, 56, .10); }
+    .status-paid { color: #C6FF4F; background: rgba(178, 238, 56, .14); border-color: rgba(178, 238, 56, .36); }
+    .status-due { color: #fcd34d; background: rgba(245,158,11,.16); }
+    .status-overdue { color: #fca5a5; background: rgba(239,68,68,.16); }
+    .billing-stat.stat-paid strong { color: var(--accent); }
+    .billing-stat.stat-unpaid strong, .billing-stat.stat-owed strong, .billing-stat.stat-soon strong, .billing-left.soon { color: #fbbf24; }
+    .billing-grid dd.owed-due { color: #fbbf24; }
+    .billing-grid dd.owed-overdue { color: #fca5a5; }
+    @media (prefers-color-scheme: light) {
+      .status-paid { color: #C6FF4F; background: rgba(178, 238, 56, .14); }
+      .status-due { color: #fcd34d; }
+      .status-overdue { color: #fca5a5; }
+      .billing-stat.stat-unpaid strong, .billing-stat.stat-owed strong, .billing-stat.stat-soon strong, .billing-left.soon, .billing-grid dd.owed-due { color: #fbbf24; }
+      .billing-grid dd.owed-overdue { color: #fca5a5; }
+    }
+    @media (max-width: 360px) { .plan-price { font-size: 24px; } .plans-offer { font-size: 12px; } }
   </style>
 </head>
 <body>
   <div class="wrap" id="app">
     <section class="view start-view" id="start-view" aria-labelledby="start-title">
       <div class="start-intro">
-        <img class="start-logo" src="./apple-touch-icon.png" width="76" height="76" alt="">
+        <img class="start-logo" src="./logo-bros.png" width="530" height="191" alt="Trash O' Bros">
         <h1 id="start-title" tabindex="-1">Who are you?</h1>
-        <p class="subtitle">Trash Route · Neighborhood trash can service</p>
+        <p class="brand-name">Trash O' Bros</p>
+        <p class="subtitle">Neighborhood Trash Can Service · Dalton &amp; Luke</p>
       </div>
       <div class="role-list">
         <button type="button" class="role-card" data-role="dalton">
@@ -1286,7 +1550,8 @@
           <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
-      <p class="start-footer">Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+      <p class="start-footer">Sunday after 7 PM: bins to the curb · Monday afternoon: bins back to the house</p>
+      <p class="start-area">Serving Creekstone Estates</p>
       <div class="start-save"><span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span></div>
     </section>
 
@@ -1300,10 +1565,11 @@
       </div>
       <p class="refresh-error" id="refresh-error" role="alert" hidden></p>
       <header>
-        <img class="logo" src="./apple-touch-icon.png" width="48" height="48" alt="">
+        <img class="logo" src="./logo-bros.png" width="530" height="191" alt="Trash O' Bros">
         <div>
-          <h1 id="workspace-title" tabindex="-1">Trash Route</h1>
-          <p class="subtitle" id="workspace-subtitle">Neighborhood trash can service</p>
+          <p class="brand-kicker">Trash O' Bros · Neighborhood Trash Can Service</p>
+          <h1 id="workspace-title" tabindex="-1">Trash O' Bros</h1>
+          <p class="subtitle" id="workspace-subtitle">Neighborhood Trash Can Service</p>
           <span class="autosave-indicator" title="Progress saves automatically on this device"><span class="autosave-dot" aria-hidden="true"></span><span class="autosave-label">Auto-saved</span></span>
         </div>
       </header>
@@ -1326,7 +1592,7 @@
 
       <button type="button" class="customer-btn" id="show-customer">
         <span class="customer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 21h.01M18 20h3v-3"/></svg></span>
-        <span class="customer-copy"><strong>Show Customer</strong><span>Payment options · Zelle &amp; Venmo</span></span>
+        <span class="customer-copy"><strong>Show Customer</strong><span>Plans &amp; pricing · Zelle &amp; Venmo</span></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
 
@@ -1355,7 +1621,8 @@
       </main>
 
       <footer>
-        <p>Sunday 8:00 PM curb drop-off · Monday after-school return</p>
+        <p>Sunday after 7 PM: bins to the curb · Monday afternoon: bins back to the house</p>
+        <p class="footer-brand">Trash O' Bros · Serving Creekstone Estates</p>
       </footer>
     </div>
 
@@ -1364,9 +1631,25 @@
         <button type="button" class="back-btn" id="back-route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back to route</span></button>
       </div>
       <div class="payment-intro">
+        <p class="brand-kicker">Trash O' Bros · Neighborhood Trash Can Service</p>
         <h1 id="payment-title" tabindex="-1">Pay Here</h1>
         <p class="subtitle">Scan either code with your phone camera to pay.</p>
       </div>
+      <section class="plans-card" aria-labelledby="plans-title">
+        <h2 id="plans-title">Our Plans</h2>
+        <div class="plans-grid">
+          <div class="plan-option"><span class="plan-price">$25</span><span class="plan-term">1 month</span></div>
+          <div class="plan-option plan-discount"><span class="plan-tag">Discounted</span><span class="plan-price">$135</span><span class="plan-term">6 months</span></div>
+          <div class="plan-option plan-discount"><span class="plan-tag">Discounted</span><span class="plan-price">$250</span><span class="plan-term">12 months</span></div>
+        </div>
+        <p class="plans-offer">Text 404-550-6523 for 1 week free · no commitment</p>
+        <p class="plans-referral">Refer a neighbor, get $10 off your next payment</p>
+        <ul class="plans-schedule">
+          <li><strong>Sunday after 7 PM</strong><span>We come get your bins</span></li>
+          <li><strong>Monday afternoon</strong><span>We roll your bins back to your house</span></li>
+        </ul>
+        <p class="plans-foot">Serving Creekstone Estates · Reliable Communication · 100% Satisfaction Guaranteed</p>
+      </section>
       <div class="payment-cards">
         <article class="payment-card payment-zelle" aria-labelledby="zelle-title">
           <h2 id="zelle-title">Zelle</h2>
@@ -1388,7 +1671,7 @@
   <noscript><p>Please enable JavaScript to use the route tracker.</p></noscript>
 
   <script>
-    const APP_VERSION = "2026-12-28.6";
+    const APP_VERSION = "2026-12-29.1";
     // Primary data lives in stops.json. Keep this fallback in sync.
     // runner must be "dalton" or "luke".
     // Optional fields: notes (string), routeOrder (number), minutesFromPrev (number),
@@ -1397,11 +1680,11 @@
     // amountOwed, paidStatus, lastPaidDate, lastPaymentMethod }.
     // Never put customer phone numbers here; they live only in the private database.
     let STOPS = [
-      {"houseNumber": 2850, "street": "Gainesway Court", "customer": "Dalton Overholser", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "", "billing": {"planType": "6-month-prepay", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-12-28", "planEnd": "2027-06-28", "nextDueDate": "2027-01-28", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-28", "lastPaymentMethod": "Zelle"}, "isDemo": false},
-      {"houseNumber": 2860, "street": "Gainesway Court", "customer": "Sarah Jenkins", "plan": "$10/wk", "runner": "luke", "notes": "Dog in backyard — latch side gate", "minutesFromPrev": 1, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-11-01", "planEnd": null, "nextDueDate": "2027-01-03", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Zelle"}, "isDemo": true},
-      {"houseNumber": 2865, "street": "Gainesway Court", "customer": "Marcus Reed", "plan": "$25/mo · 6-mo prepay", "runner": "luke", "notes": "2 bins behind left garage door", "minutesFromPrev": 1, "billing": {"planType": "6-month-prepay", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-07-15", "planEnd": "2027-01-15", "nextDueDate": "2026-12-28", "amountOwed": 25, "paidStatus": "due", "lastPaidDate": "2026-11-28", "lastPaymentMethod": "Venmo"}, "isDemo": true},
-      {"houseNumber": 2875, "street": "Gainesway Court", "customer": "Elena Carter", "plan": "$10/wk", "runner": "luke", "paused": true, "pausedReason": "Out of town this week", "notes": "Resume next Sunday", "minutesFromPrev": 1, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-10-12", "planEnd": null, "nextDueDate": "2027-01-10", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Cash"}, "isDemo": true},
-      {"houseNumber": 2880, "street": "Gainesway Court", "customer": "Tom Brooks", "plan": "$10/wk", "runner": "luke", "notes": "Gate code #4421", "minutesFromPrev": 2, "billing": {"planType": "weekly", "billingCadence": "Weekly", "rateAmount": 10, "planStart": "2026-11-15", "planEnd": null, "nextDueDate": "2026-12-21", "amountOwed": 20, "paidStatus": "overdue", "lastPaidDate": "2026-12-07", "lastPaymentMethod": "Venmo"}, "isDemo": true}
+      {"houseNumber": 2850, "street": "Gainesway Court", "customer": "Dalton Overholser", "plan": "6 months · $135", "runner": "luke", "notes": "", "billing": {"planType": "6-month", "billingCadence": "Every 6 months", "rateAmount": 135, "planStart": "2026-12-28", "planEnd": "2027-06-28", "nextDueDate": "2027-01-28", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-28", "lastPaymentMethod": "Zelle"}, "isDemo": false},
+      {"houseNumber": 2860, "street": "Gainesway Court", "customer": "Sarah Jenkins", "plan": "Monthly · $25", "runner": "luke", "notes": "Dog in backyard — latch side gate", "minutesFromPrev": 1, "billing": {"planType": "monthly", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-11-01", "planEnd": null, "nextDueDate": "2027-01-03", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Zelle"}, "isDemo": true},
+      {"houseNumber": 2865, "street": "Gainesway Court", "customer": "Marcus Reed", "plan": "6 months · $135", "runner": "luke", "notes": "2 bins behind left garage door", "minutesFromPrev": 1, "billing": {"planType": "6-month", "billingCadence": "Every 6 months", "rateAmount": 135, "planStart": "2026-07-15", "planEnd": "2027-01-15", "nextDueDate": "2026-12-28", "amountOwed": 135, "paidStatus": "due", "lastPaidDate": "2026-11-28", "lastPaymentMethod": "Venmo"}, "isDemo": true},
+      {"houseNumber": 2875, "street": "Gainesway Court", "customer": "Elena Carter", "plan": "Monthly · $25", "runner": "luke", "paused": true, "pausedReason": "Out of town this week", "notes": "Resume next Sunday", "minutesFromPrev": 1, "billing": {"planType": "monthly", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-10-12", "planEnd": null, "nextDueDate": "2027-01-10", "amountOwed": 0, "paidStatus": "paid", "lastPaidDate": "2026-12-27", "lastPaymentMethod": "Cash"}, "isDemo": true},
+      {"houseNumber": 2880, "street": "Gainesway Court", "customer": "Tom Brooks", "plan": "Monthly · $25", "runner": "luke", "notes": "Gate code #4421", "minutesFromPrev": 2, "billing": {"planType": "monthly", "billingCadence": "Monthly", "rateAmount": 25, "planStart": "2026-11-15", "planEnd": null, "nextDueDate": "2026-12-21", "amountOwed": 25, "paidStatus": "overdue", "lastPaidDate": "2026-12-07", "lastPaymentMethod": "Venmo"}, "isDemo": true}
     ];
 
     const HOME_BASE = { houseNumber: 2850, street: "Gainesway Court", neighborhood: "Creekstone Estates", city: "Cumming, GA" };
@@ -2412,13 +2695,22 @@
       return "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
     }
 
-    function isWeeklyPlan(stop) {
+    // Plans: monthly ($25), 6-month ($135), 12-month ($250). Monthly has no end date.
+    const PLANS = {
+      monthly: { label: "Monthly", price: 25 },
+      "6-month": { label: "6 months", price: 135 },
+      "12-month": { label: "12 months", price: 250 }
+    };
+
+    function isOpenEndedPlan(stop) {
       const b = billingOf(stop);
-      return b.planType === "weekly" || !b.planEnd;
+      if (b.planType === "monthly" || b.planType === "weekly") return true;
+      if (b.planType === "6-month" || b.planType === "12-month" || b.planType === "6-month-prepay") return false;
+      return !b.planEnd;
     }
 
     function membershipLeft(stop, today = easternToday()) {
-      if (isWeeklyPlan(stop)) return { text: "Ongoing · Weekly", soon: false };
+      if (isOpenEndedPlan(stop)) return { text: "Ongoing · Monthly", soon: false };
       const end = billingOf(stop).planEnd;
       const days = daysBetween(today, end);
       if (days === null) return { text: "—", soon: false };
@@ -2433,7 +2725,7 @@
     }
 
     function endingSoon(stop, today = easternToday()) {
-      if (isWeeklyPlan(stop)) return false;
+      if (isOpenEndedPlan(stop)) return false;
       const days = daysBetween(today, billingOf(stop).planEnd);
       return days !== null && days >= 0 && days <= 30;
     }
@@ -2460,8 +2752,12 @@
 
     function planLabel(stop) {
       const b = billingOf(stop);
-      if (b.planType === "6-month-prepay") return "$" + (b.rateAmount ?? 25) + "/mo · 6-mo prepay";
-      if (b.planType === "weekly") return "$" + (b.rateAmount ?? 10) + "/wk · Weekly";
+      const key = b.planType === "6-month-prepay" ? "6-month" : (b.planType === "weekly" ? "monthly" : b.planType);
+      if (PLANS[key]) {
+        const plan = PLANS[key];
+        const price = key === "monthly" && b.planType === "weekly" ? plan.price : (b.rateAmount ?? plan.price);
+        return plan.label + " · $" + price;
+      }
       return stop.plan || "—";
     }
 
@@ -2500,7 +2796,7 @@
         grid.append(cell);
       };
       add("Started", formatDay(b.planStart));
-      add(isWeeklyPlan(stop) ? "Plan ends" : "Membership ends", isWeeklyPlan(stop) ? "Ongoing" : formatDay(b.planEnd));
+      add(isOpenEndedPlan(stop) ? "Plan ends" : "Membership ends", isOpenEndedPlan(stop) ? "Ongoing" : formatDay(b.planEnd));
       add("Next due", formatDay(b.nextDueDate));
       const owed = Number(b.amountOwed) || 0;
       add("Owed", owed > 0 ? money(owed) + " " + (status === "overdue" ? "overdue" : "due") : "$0",
@@ -2695,7 +2991,7 @@
       document.getElementById("workspace-title").textContent =
         role === "all" ? "Admin Page" : RUNNERS[role] + "'s route";
       document.getElementById("workspace-subtitle").textContent =
-        role === "all" ? "All routes for this week" : "Neighborhood trash can service";
+        role === "all" ? "All routes for this week" : "Neighborhood Trash Can Service";
       refreshError.hidden = true;
       render();
       showView(workspace, "workspace-title");

@@ -1,13 +1,13 @@
 {
-  "name": "Trash Route",
-  "short_name": "Trash Route",
-  "description": "Neighborhood trash can route tracker",
+  "name": "Trash O' Bros Route",
+  "short_name": "Trash O' Bros",
+  "description": "Trash O' Bros · Neighborhood Trash Can Service route tracker",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "background_color": "#f6f7f5",
-  "theme_color": "#087f5b",
+  "background_color": "#071B38",
+  "theme_color": "#071B38",
   "icons": [
     {
       "src": "./apple-touch-icon.png",
